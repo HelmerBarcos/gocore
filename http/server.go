@@ -33,8 +33,10 @@ func (s *server) SetPort(port int) *server {
 }
 
 func (s *server) Start() {
+
 	for _, router := range s.routers {
 		fmt.Printf("Adding %s router %s on path %s\n", router.method, router.id, router.path)
+
 		switch router.method {
 		case http.MethodGet:
 			s.ginEngine.GET(router.path, router.handler)
@@ -50,7 +52,7 @@ func (s *server) Start() {
 	}
 
 	fmt.Printf("Http server starting at port %d\n", s.port)
-	if err := http.ListenAndServe(fmt.Sprintf(":%d", s.port), nil); err != nil {
+	if err := s.ginEngine.Run(fmt.Sprintf(":%d", s.port)); err != nil {
 		log.Fatal(err)
 	}
 
