@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"gitlab.com/barcos.co/core/constants"
+	"gitlab.com/barcos.co/gocore/constants"
 )
 
 func FLogInfof(writer io.Writer, prefix string, format string, a ...interface{}) {

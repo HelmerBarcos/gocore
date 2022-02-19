@@ -29,6 +29,13 @@ type AuthError struct {
 // 	e.PrimitiveErr = &err[0]
 // }
 
+// NewAuthError geneartes an error for the gin Ctx
+func NewAuthError() AuthError {
+	var someError AuthError
+	someError.SetNilError()
+	return someError
+}
+
 // SetUserDontExistError function for 404 HTTP error code
 func (e *AuthError) SetUserDontExistError(filter string, err ...error) {
 

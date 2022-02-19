@@ -21,8 +21,15 @@ type HttpError struct {
 	Error
 }
 
-// GenerateBindingTypeError geneartes an error for the gin Ctx
-func GenerateBindingTypeError(err error) HttpError {
+// NewHttpError geneartes an error for the gin Ctx
+func NewHttpError() HttpError {
+	var someError HttpError
+	someError.SetNilError()
+	return someError
+}
+
+// NewBindingTypeError geneartes an error for the gin Ctx
+func NewBindingTypeError(err error) HttpError {
 	var someError HttpError
 	someError.ErrorCode = BindingErr
 	someError.HttpErrorCode = http.StatusBadRequest

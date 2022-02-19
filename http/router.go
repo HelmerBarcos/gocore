@@ -6,24 +6,28 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"gitlab.com/barcos.co/gocore/interfaces"
 )
 
-type IHanlder = gin.HandlerFunc
-type router struct {
-	id      string
-	method  string
-	path    string
-	handler IHanlder
+type IHanlder = interfaces.IHanlder
+
+type Router struct {
+	method         string
+	path           string
+	handlers       []IHanlder
+	AuthRequired   bool
+	APIKeyRequired bool
 }
 
-type routersArray []*router
+type routersArray []*Router
 
-func newRouter(method string, path string, handler IHanlder) *router {
-	r := router{id: uuid.New().String()}
-	r.setMethod(method).setPath(path).setHandler(handler)
+func newRouter(method string, path string, handler ...IHanlder) *Router {
+	r := Router{AuthRequired: false, APIKeyRequired: false}
+	r.setMethod(method).setPath(path).addHandlers(handler...)
 
 	if r.path == "" {
-		r.setPath(fmt.Sprintf("/%s", r.id))
+		id := uuid.New().String()
+		r.setPath(fmt.Sprintf("/%s", id))
 	}
 
 	if r.method == "" {
@@ -33,33 +37,48 @@ func newRouter(method string, path string, handler IHanlder) *router {
 	return &r
 }
 
-func (r *router) setMethod(method string) *router {
+func (r *Router) setMethod(method string) *Router {
 	r.method = method
 	return r
 }
 
-func (r *router) setPath(path string) *router {
+func (r *Router) setPath(path string) *Router {
 	r.path = path
 	return r
 }
 
-func (r *router) setHandler(handler gin.HandlerFunc) *router {
-	r.handler = handler
+func (r *Router) addHandlers(handlers ...gin.HandlerFunc) *Router {
+	r.handlers = append(r.handlers, handlers...)
 	return r
 }
 
-func NewGetRouter(path string, handler IHanlder) *router {
-	return newRouter(http.MethodGet, path, handler)
+func (r *Router) setHandlers(handlers ...gin.HandlerFunc) *Router {
+	r.handlers = handlers
+	return r
 }
 
-func NewPutRouter(path string, handler IHanlder) *router {
-	return newRouter(http.MethodPut, path, handler)
+func (r *Router) SetAuthRequired() *Router {
+	r.AuthRequired = true
+	return r
 }
 
-func NewPostRouter(path string, handler IHanlder) *router {
-	return newRouter(http.MethodPost, path, handler)
+func (r *Router) SetAPIKeyRequired() *Router {
+	r.APIKeyRequired = true
+	return r
 }
 
-func NewDeleteRouter(path string, handler IHanlder) *router {
-	return newRouter(http.MethodDelete, path, handler)
+func NewGetRouter(path string, handlers ...IHanlder) *Router {
+	return newRouter(http.MethodGet, path, handlers...)
+}
+
+func NewPutRouter(path string, handlers ...IHanlder) *Router {
+	return newRouter(http.MethodPut, path, handlers...)
+}
+
+func NewPostRouter(path string, handlers ...IHanlder) *Router {
+	return newRouter(http.MethodPost, path, handlers...)
+}
+
+func NewDeleteRouter(path string, handlers ...IHanlder) *Router {
+	return newRouter(http.MethodDelete, path, handlers...)
 }

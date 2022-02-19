@@ -7,12 +7,14 @@ import (
 	"gitlab.com/barcos.co/gocore/constants"
 	"gitlab.com/barcos.co/gocore/errors"
 	"gitlab.com/barcos.co/gocore/helpers"
+	"gitlab.com/barcos.co/gocore/interfaces"
 	"gitlab.com/barcos.co/gocore/models"
 
 	"github.com/gin-gonic/gin"
 )
 
 type AuthService struct {
+	interfaces.IAuthMessagingService
 	models.Service
 }
 
@@ -20,6 +22,14 @@ func NewAuthService() *AuthService {
 	s := AuthService{}
 	s.SetName("Auth Service")
 	return &s
+}
+
+func (s *AuthService) SetMessagingService(service interfaces.IAuthMessagingService) {
+	s.IAuthMessagingService = service
+}
+
+func (s *AuthService) HasMessagingService() bool {
+	return s.IAuthMessagingService != nil
 }
 
 // ValidateAPIKey func

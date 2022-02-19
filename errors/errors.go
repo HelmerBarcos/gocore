@@ -19,6 +19,16 @@ type Error struct {
 	ValidationErrors []map[string]interface{} `bson:"validation_errors,omitempty" json:"validation_errors,omitempty"`
 }
 
+// NewError geneartes an error for the gin Ctx
+func NewError(err error) Error {
+	var someError Error
+	someError.SetNilError()
+	if err != nil {
+		someError.PrimitiveErr = &err
+	}
+	return someError
+}
+
 // Message function on PrimitiveErr of Error
 func (e *Error) Message() string {
 	message := ""

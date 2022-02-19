@@ -6,56 +6,80 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gitlab.com/barcos.co/gocore/auth"
+	"gitlab.com/barcos.co/gocore/system"
 )
 
-type server struct {
-	routers   routersArray
-	port      int
-	ginEngine *gin.Engine
+type Server struct {
+	routers      routersArray
+	port         int
+	ginEngine    *gin.Engine
+	systemConfig system.SystemConfig
 }
 
-func NewServer() *server {
-	s := server{port: 8080, ginEngine: gin.Default()}
+func NewServer() *Server {
+	s := Server{port: 8080, ginEngine: gin.Default()}
+	// TODO https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies
 	s.routers = routersArray{}
 	return &s
 }
 
-func (s *server) AddRouter(r *router) {
-	s.routers = append(s.routers, r)
-}
-
-func (s *server) GetPort() int {
+func (s *Server) GetPort() int {
 	return s.port
 }
-func (s *server) SetPort(port int) *server {
+func (s *Server) SetPort(port int) *Server {
 	s.port = port
 	return s
 }
 
-func (s *server) Start() {
+func (s *Server) SetSystemConfig(systemConfig system.SystemConfig) *Server {
+	s.systemConfig = systemConfig
+	return s
+}
+
+func (s *Server) Start() {
 
 	for _, router := range s.routers {
-		fmt.Printf("Adding %s router %s on path %s\n", router.method, router.id, router.path)
 
 		switch router.method {
 		case http.MethodGet:
-			s.ginEngine.GET(router.path, router.handler)
+			s.ginEngine.GET(router.path, router.handlers...)
 		case http.MethodPut:
-			s.ginEngine.PUT(router.path, router.handler)
+			s.ginEngine.PUT(router.path, router.handlers...)
 		case http.MethodPost:
-			s.ginEngine.POST(router.path, router.handler)
+			s.ginEngine.POST(router.path, router.handlers...)
 		case http.MethodDelete:
-			s.ginEngine.DELETE(router.path, router.handler)
+			s.ginEngine.DELETE(router.path, router.handlers...)
 		default:
 			fmt.Printf("Method %s not handled\n", router.method)
 		}
 	}
 
-	fmt.Printf("Http server starting at port %d\n", s.port)
 	if err := s.ginEngine.Run(fmt.Sprintf(":%d", s.port)); err != nil {
 		log.Fatal(err)
 	}
 
 	fmt.Printf("Http server successfully started at port %d\n", s.port)
+}
 
+func (s *Server) AddRouter(r *Router) {
+
+	uri := fmt.Sprintf("/api/v1%s", r.path)
+
+	var handlers []gin.HandlerFunc
+
+	if r.AuthRequired {
+		handlers = append(handlers, auth.Authenticate())
+	}
+
+	// if r.APIKeyRequired {
+	// 	// TODO
+	// 	// reqMiddlewares = append(reqMiddlewares, middlewares.ValidateAPIKey(server.systemConfig.GetKnownAPIs()))
+	// }
+
+	handlers = append(handlers, r.handlers...)
+
+	r.setHandlers(handlers...)
+	r.setPath(uri)
+	s.routers = append(s.routers, r)
 }
