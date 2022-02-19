@@ -1,12 +1,11 @@
 package main
 
-import (
-	"fmt"
+//"fmt"
 
-	"gitlab.com/barcos.co/go-foundations/auth"
-)
+//"gitlab.com/barcos.co/go-foundations/auth"
 
 func main() {
-	myAuthService := auth.NewAuthService()
-	fmt.Printf("name of the service : %s", myAuthService.GetName())
+	//myAuthService := auth.NewAuthService()
+	//fmt.Printf("\nname of the service : %s\n\n", myAuthService.GetName())
+	//server :=
 }
