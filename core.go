@@ -41,9 +41,5 @@ func NewAuthController(service interfaces.IAuthService, repository interfaces.IA
 }
 
 func NewAuthService(messagingService interfaces.IAuthMessagingService) *services.AuthService {
-	return services.NewAuthService(messagingService interfaces.IAuthMessagingService)
+	return services.NewAuthService(messagingService)
 }
-
-// func NewAuthRepository() *repositories.AuthRepository {
-// 	return repositories.NewAuthRepository()
-// }
