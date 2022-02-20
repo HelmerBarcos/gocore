@@ -13,33 +13,41 @@ type AuthController struct {
 	authrepository interfaces.IAuthRepository
 }
 
+func (controller *AuthController) HasRepository() bool {
+	return controller.authrepository != nil
+}
+
+func (controller *AuthController) GetRepository() interfaces.IAuthRepository {
+	return controller.authrepository
+}
+
 func NewAuthController(service interfaces.IAuthService, repository interfaces.IAuthRepository) *AuthController {
 	return &AuthController{authService: service, authrepository: repository}
 }
 
-func (s *AuthController) SignIn(ctx *gin.Context) {
+func (controller *AuthController) SignIn(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"path": ctx.FullPath(), "number": 1})
 }
 
-func (s *AuthController) SignUp(ctx *gin.Context) {
+func (controller *AuthController) SignUp(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"path": ctx.FullPath(), "number": 2})
 }
 
-func (s *AuthController) PasswordReset(ctx *gin.Context) {
+func (controller *AuthController) PasswordReset(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"path": ctx.FullPath(), "number": 3})
 }
 
-func (s *AuthController) SendEmailTest(ctx *gin.Context) {
+func (controller *AuthController) SendEmailTest(ctx *gin.Context) {
 	email := ctx.Query("email")
 	if email != "" {
 
-		if s.authService.HasMessagingService() {
+		if controller.authService.HasMessagingService() {
 			data := interfaces.RegistrationData{
 				Name:             "Test User",
 				Email:            email,
 				VerificationLink: "https://barcos.co",
 			}
-			ok, err := s.authService.GetMessagingService().SendVerifyEmail(data)
+			ok, err := controller.authService.GetMessagingService().SendVerifyEmail(data)
 
 			if !err.IsNilError() {
 				ctx.JSON(http.StatusOK, gin.H{
@@ -67,6 +75,31 @@ func (s *AuthController) SendEmailTest(ctx *gin.Context) {
 	} else {
 		ctx.JSON(http.StatusOK, gin.H{
 			"result": "no email address provided",
+		})
+	}
+
+}
+
+func (controller *AuthController) Test(ctx *gin.Context) {
+	id := ctx.Query("id")
+
+	if controller.HasRepository() {
+		user, err := controller.GetRepository().FindUser(id)
+		if !err.IsNilError() {
+			ctx.JSON(err.HttpErrorCode, err.JSON())
+			return
+		}
+
+		ctx.JSON(http.StatusOK, gin.H{
+			"frist_name": user.FirstName,
+			"last_name":  user.LastName,
+			"email":      user.Email,
+			"id":         user.Id,
+		})
+
+	} else {
+		ctx.JSON(http.StatusOK, gin.H{
+			"result": "no auth repository provided",
 		})
 	}
 
