@@ -35,7 +35,7 @@ func (s *AuthController) SendEmailTest(ctx *gin.Context) {
 
 		fmt.Println("has service ", s.authService.HasMessagingService())
 		if s.authService.HasMessagingService() {
-			ok, err := s.authService.GetMessagingService().SendVerifyEmailAddressEmail(email)
+			ok, err := s.authService.GetMessagingService().SendVerifyEmail(email)
 
 			if !err.IsNilError() {
 				ctx.JSON(http.StatusOK, gin.H{

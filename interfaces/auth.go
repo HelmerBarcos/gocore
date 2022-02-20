@@ -21,7 +21,7 @@ type IAuthService interface {
 }
 
 type IAuthMessagingService interface {
-	SendVerifyEmailAddressEmail(email string) (bool, errors.HttpError)
+	SendVerifyEmail(email string) (bool, errors.HttpError)
 	SendResetPasswordEmail(email string) (bool, errors.HttpError)
 	IAbstractMessagingService
 }

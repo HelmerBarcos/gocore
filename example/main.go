@@ -27,7 +27,7 @@ func (client *MailjetClient) SendIOSPushNotification(deviceId string) (bool, err
 	return false, errors.NewHttpError()
 }
 
-func (client *MailjetClient) SendVerifyEmailAddressEmail(email string) (bool, errors.HttpError) {
+func (client *MailjetClient) SendVerifyEmail(email string) (bool, errors.HttpError) {
 	return false, errors.NewHttpError()
 }
 
