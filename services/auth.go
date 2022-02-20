@@ -1,4 +1,4 @@
-package auth
+package services
 
 import (
 	"fmt"
@@ -14,26 +14,26 @@ import (
 )
 
 type AuthService struct {
-	interfaces.IAuthMessagingService
-	models.Service
+	models.AstractService
+	messagingService interfaces.IAuthMessagingService
 }
 
-func NewAuthService() *AuthService {
-	s := AuthService{}
+func NewAuthService(messagingService interfaces.IAuthMessagingService) *AuthService {
+	s := AuthService{messagingService: messagingService}
 	s.SetName("Auth Service")
 	return &s
 }
 
-func (s *AuthService) SetMessagingService(service interfaces.IAuthMessagingService) {
-	s.IAuthMessagingService = service
+func (s *AuthService) HasMessagingService() bool {
+	return s.messagingService != nil
 }
 
-func (s *AuthService) HasMessagingService() bool {
-	return s.IAuthMessagingService != nil
+func (s *AuthService) GetMessagingService() interfaces.IAuthMessagingService {
+	return s.messagingService
 }
 
 // ValidateAPIKey func
-func ValidateAPIKey(knowAPIKeys []string) gin.HandlerFunc {
+func (s *AuthService) ValidateAPIKey(knowAPIKeys []string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var someErr errors.HttpError
 

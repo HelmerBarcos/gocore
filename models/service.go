@@ -1,14 +1,13 @@
 package models
 
-type Service struct {
+type AstractService struct {
 	name string
 }
 
-func (s *Service) SetName(name string) *Service {
+func (s *AstractService) SetName(name string) {
 	s.name = name
-	return s
 }
 
-func (s *Service) GetName() string {
+func (s *AstractService) GetName() string {
 	return s.name
 }

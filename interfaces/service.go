@@ -1,6 +1,6 @@
 package interfaces
 
-type IService interface {
+type IAbstractService interface {
 	GetName() string
-	SetName(name string) *IService
+	SetName(name string)
 }

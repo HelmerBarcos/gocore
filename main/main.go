@@ -3,6 +3,8 @@ package main
 import (
 	core "gitlab.com/barcos.co/gocore"
 	"gitlab.com/barcos.co/gocore/errors"
+	"gitlab.com/barcos.co/gocore/interfaces"
+	"gitlab.com/barcos.co/gocore/models"
 )
 
 type MailjetClient struct {
@@ -33,17 +35,68 @@ func (client *MailjetClient) SendResetPasswordEmail(email string) (bool, errors.
 	return false, errors.NewHttpError()
 }
 
+// type MongoDbClient struct {
+// 	Name string
+// }
+
+// func NewMongoDbClient() *MongoDbClient {
+// 	return &MongoDbClient{Name: "MongoDbClient"}
+// }
+
+type MyRepository struct {
+}
+
+func NewMyRepository() MyRepository {
+	return MyRepository{}
+}
+
+func (r MyRepository) FindUser(email string) *models.User {
+	return &models.User{}
+}
+func (r MyRepository) UpdateUser(email string, data interfaces.UpdateData) *models.User {
+	return &models.User{}
+}
+func (r MyRepository) VerifyUser(email string) bool {
+	return false
+}
+func (r MyRepository) AddUser(user models.User) string {
+	return "AddUser"
+}
+func (r MyRepository) DeleteUser(email string) bool {
+	return false
+}
+
+func (r MyRepository) Connect() bool {
+	return false
+}
+func (r MyRepository) FindDocument(Id string) *models.BaseModel {
+	return &models.BaseModel{}
+}
+func (r MyRepository) UpdateDocument(Id string, data interfaces.UpdateData) *models.User {
+	return &models.User{}
+}
+func (r MyRepository) AddDocument(document models.BaseModel) string {
+	return "AddDocument"
+}
+func (r MyRepository) DeleteDocument(Id string) bool {
+	return false
+}
+
 func main() {
 
 	core.LoadSystemConfigs()
 
 	server := core.NewServer()
-	auth := core.NewAuthService()
-	auth.SetMessagingService(NewMailjetClient())
 
-	signIn := core.NewGetRouter("/auth/sign-in", auth.SignIn).SetAPIKeyRequired()
-	signUp := core.NewPostRouter("/auth/sign-up", auth.SignIn).SetAPIKeyRequired()
-	pwdReset := core.NewGetRouter("/auth/password-reset", auth.SignIn).SetAPIKeyRequired()
+	authRepo := NewMyRepository()
+	messagingService := NewMailjetClient()
+	authService := core.NewAuthService(messagingService)
+
+	authController := core.NewAuthController(authService, authRepo)
+
+	signIn := core.NewGetRouter("/auth/sign-in", authController.SignIn).SetAPIKeyRequired()
+	signUp := core.NewPostRouter("/auth/sign-up", authController.SignUp).SetAPIKeyRequired()
+	pwdReset := core.NewGetRouter("/auth/password-reset", authController.PasswordReset).SetAPIKeyRequired()
 
 	server.AddRouter(signIn)
 	server.AddRouter(signUp)

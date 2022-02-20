@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"gitlab.com/barcos.co/gocore/auth"
+	"gitlab.com/barcos.co/gocore/services"
 	"gitlab.com/barcos.co/gocore/system"
 )
 
@@ -69,7 +69,7 @@ func (s *Server) AddRouter(r *Router) {
 	var handlers []gin.HandlerFunc
 
 	if r.AuthRequired {
-		handlers = append(handlers, auth.Authenticate())
+		handlers = append(handlers, services.Authenticate())
 	}
 
 	// if r.APIKeyRequired {

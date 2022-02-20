@@ -1,9 +1,10 @@
 package core
 
 import (
-	"gitlab.com/barcos.co/gocore/auth"
+	"gitlab.com/barcos.co/gocore/controllers"
 	"gitlab.com/barcos.co/gocore/http"
 	"gitlab.com/barcos.co/gocore/interfaces"
+	"gitlab.com/barcos.co/gocore/services"
 	"gitlab.com/barcos.co/gocore/system"
 )
 
@@ -35,6 +36,14 @@ func NewDeleteRouter(path string, handlers ...interfaces.IHanlder) *http.Router 
 	return http.NewDeleteRouter(path, handlers...)
 }
 
-func NewAuthService() *auth.AuthService {
-	return auth.NewAuthService()
+func NewAuthController(service interfaces.IAuthService, repository interfaces.IAuthRepository) *controllers.AuthController {
+	return controllers.NewAuthController(service, repository)
 }
+
+func NewAuthService(messagingService interfaces.IAuthMessagingService) *services.AuthService {
+	return services.NewAuthService(messagingService interfaces.IAuthMessagingService)
+}
+
+// func NewAuthRepository() *repositories.AuthRepository {
+// 	return repositories.NewAuthRepository()
+// }
