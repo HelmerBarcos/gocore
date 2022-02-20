@@ -36,7 +36,7 @@ func (e *HttpError) SetNilError() *HttpError {
 
 // IsNilError function to comprove nil error on Error
 func (e *HttpError) IsNilError() bool {
-	return e.IsNilError()
+	return e.Error.IsNilError()
 }
 
 // NewBindingTypeError geneartes an error for the gin Ctx
