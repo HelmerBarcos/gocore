@@ -90,12 +90,7 @@ func (controller *AuthController) Test(ctx *gin.Context) {
 			return
 		}
 
-		ctx.JSON(http.StatusOK, gin.H{
-			"frist_name": user.FirstName,
-			"last_name":  user.LastName,
-			"email":      user.Email,
-			"id":         user.Id,
-		})
+		ctx.JSON(http.StatusOK, gin.H{"user": user})
 
 	} else {
 		ctx.JSON(http.StatusOK, gin.H{
