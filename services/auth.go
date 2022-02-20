@@ -29,6 +29,7 @@ func (s *AuthService) HasMessagingService() bool {
 }
 
 func (s *AuthService) GetMessagingService() interfaces.IAuthMessagingService {
+	fmt.Println(s.messagingService)
 	return s.messagingService
 }
 

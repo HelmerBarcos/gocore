@@ -102,6 +102,12 @@ func main() {
 	server.AddRouter(signUp)
 	server.AddRouter(pwdReset)
 
+	if core.GetSystemConfigs().IsDebugMode() {
+		// http://localhost:8090/api/v1/auth/send-email?email=helmerluis@hotmail.com
+		test := core.NewGetRouter("/auth/send-email", authController.SendEmailTest).SetAPIKeyRequired()
+		server.AddRouter(test)
+	}
+
 	server.SetSystemConfig(*core.GetSystemConfigs()).
 		SetPort(8090).
 		Start()

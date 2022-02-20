@@ -16,6 +16,7 @@ type IAuthRepository interface {
 
 type IAuthService interface {
 	GetMessagingService() IAuthMessagingService
+	HasMessagingService() bool
 	IAbstractService
 }
 
