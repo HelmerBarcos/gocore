@@ -35,7 +35,7 @@ func (s *AuthService) GetMessagingService() interfaces.IAuthMessagingService {
 // ValidateAPIKey func
 func (s *AuthService) ValidateAPIKey(knowAPIKeys []string) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var someErr errors.HttpError
+		var someErr errors.Error
 
 		someErr.SetForbidden()
 		primErr := fmt.Errorf("unauthorized api_key")
@@ -43,7 +43,7 @@ func (s *AuthService) ValidateAPIKey(knowAPIKeys []string) gin.HandlerFunc {
 		APIKey := c.GetHeader(constants.APIKeyHeader)
 
 		if APIKey == "" {
-			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
+			c.AbortWithStatusJSON(someErr.ErrorCode, someErr.JSON())
 			return
 		}
 
@@ -57,24 +57,24 @@ func (s *AuthService) ValidateAPIKey(knowAPIKeys []string) gin.HandlerFunc {
 		// TODO -> add apikey validation for web clients or other clients
 		// if APIKeyValid := router.CoreService.ValidateAPIKey(json.ApiKey); !APIKeyValid {
 		// 	err.PrimitiveErr = fmt.Errorf("unauthorized api_key")
-		// 	c.JSON(err.HttpErrorCode, err.JSON())
+		// 	c.JSON(err.ErrorCode, err.JSON())
 		// 	return
 		// }
 
-		c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
+		c.AbortWithStatusJSON(someErr.ErrorCode, someErr.JSON())
 	}
 }
 
 // Authenticate auth an endpoint
 func Authenticate() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var someErr errors.HttpError
+		var someErr errors.Error
 		someErr.SetUnauthorized()
 
 		// Fetch token from the headers
 		requiredToken := c.GetHeader(constants.AuthorizationHeader)
 		if len(requiredToken) == 0 {
-			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
+			c.AbortWithStatusJSON(someErr.ErrorCode, someErr.JSON())
 			return
 		}
 
@@ -82,7 +82,7 @@ func Authenticate() gin.HandlerFunc {
 		if len(splittedToken) != 2 || strings.ToLower(splittedToken[0]) != "bearer" {
 			primErr := fmt.Errorf("wrong bearer token format on Authorization Header")
 			someErr.PrimitiveErr = &primErr
-			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
+			c.AbortWithStatusJSON(someErr.ErrorCode, someErr.JSON())
 			return
 		}
 
@@ -90,13 +90,13 @@ func Authenticate() gin.HandlerFunc {
 		jwtToken, claims, err := helpers.DecodeJWT(splittedToken[1], false)
 		if err != nil {
 			someErr.PrimitiveErr = &err
-			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
+			c.AbortWithStatusJSON(someErr.ErrorCode, someErr.JSON())
 			return
 		}
 
 		// TODO
 		// if _, err := helpers.VerifyObjectIDs(claims.Subject); !err.IsNilError() {
-		// 	c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
+		// 	c.AbortWithStatusJSON(someErr.ErrorCode, someErr.JSON())
 		// 	return
 		// }
 

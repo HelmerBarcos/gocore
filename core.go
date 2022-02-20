@@ -1,4 +1,4 @@
-package core
+package gocore
 
 import (
 	"gitlab.com/barcos.co/gocore/controllers"

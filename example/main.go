@@ -1,7 +1,6 @@
 package main
 
 import (
-	core "gitlab.com/barcos.co/gocore"
 	"gitlab.com/barcos.co/gocore/errors"
 	"gitlab.com/barcos.co/gocore/interfaces"
 	"gitlab.com/barcos.co/gocore/models"
@@ -15,24 +14,24 @@ func NewMailjetClient() *MailjetClient {
 	return &MailjetClient{Name: "MailjetClient"}
 }
 
-func (client *MailjetClient) SendEmail(email string) (bool, errors.HttpError) {
-	return false, errors.NewHttpError()
+func (client *MailjetClient) SendEmail(email string) (bool, errors.Error) {
+	return false, errors.NewError()
 }
 
-func (client *MailjetClient) SendSMS(number string) (bool, errors.HttpError) {
-	return false, errors.NewHttpError()
+func (client *MailjetClient) SendSMS(number string) (bool, errors.Error) {
+	return false, errors.NewError()
 }
 
-func (client *MailjetClient) SendIOSPushNotification(deviceId string) (bool, errors.HttpError) {
-	return false, errors.NewHttpError()
+func (client *MailjetClient) SendIOSPushNotification(deviceId string) (bool, errors.Error) {
+	return false, errors.NewError()
 }
 
-func (client *MailjetClient) SendVerifyEmail(data interfaces.RegistrationData) (bool, errors.HttpError) {
-	return false, errors.NewHttpError()
+func (client *MailjetClient) SendVerifyEmail(data interfaces.RegistrationData) (bool, errors.Error) {
+	return false, errors.NewError()
 }
 
-func (client *MailjetClient) SendResetPasswordEmail(email string) (bool, errors.HttpError) {
-	return false, errors.NewHttpError()
+func (client *MailjetClient) SendResetPasswordEmail(email string) (bool, errors.Error) {
+	return false, errors.NewError()
 }
 
 // type MongoDbClient struct {
@@ -84,31 +83,31 @@ func (r MyRepository) DeleteDocument(Id string) bool {
 
 func main() {
 
-	core.LoadSystemConfigs()
+	// gocore.LoadSystemConfigs()
 
-	server := core.NewServer()
+	// server := gocore.NewServer()
 
-	authRepo := NewMyRepository()
-	messagingService := NewMailjetClient()
-	authService := core.NewAuthService(messagingService)
+	// authRepo := NewMyRepository()
+	// messagingService := NewMailjetClient()
+	// authService := gocore.NewAuthService(messagingService)
 
-	authController := core.NewAuthController(authService, authRepo)
+	// authController := gocore.NewAuthController(authService, authRepo)
 
-	signIn := core.NewGetRouter("/auth/sign-in", authController.SignIn).SetAPIKeyRequired()
-	signUp := core.NewPostRouter("/auth/sign-up", authController.SignUp).SetAPIKeyRequired()
-	pwdReset := core.NewGetRouter("/auth/password-reset", authController.PasswordReset).SetAPIKeyRequired()
+	// signIn := gocore.NewGetRouter("/auth/sign-in", authController.SignIn).SetAPIKeyRequired()
+	// signUp := gocore.NewPostRouter("/auth/sign-up", authController.SignUp).SetAPIKeyRequired()
+	// pwdReset := gocore.NewGetRouter("/auth/password-reset", authController.PasswordReset).SetAPIKeyRequired()
 
-	server.AddRouter(signIn)
-	server.AddRouter(signUp)
-	server.AddRouter(pwdReset)
+	// server.AddRouter(signIn)
+	// server.AddRouter(signUp)
+	// server.AddRouter(pwdReset)
 
-	if core.GetSystemConfigs().IsDebugMode() {
-		// http://localhost:8090/api/v1/auth/send-email?email=helmerluis@hotmail.com
-		test := core.NewGetRouter("/auth/send-email", authController.SendEmailTest).SetAPIKeyRequired()
-		server.AddRouter(test)
-	}
+	// if gocore.GetSystemConfigs().IsDebugMode() {
+	// 	// http://localhost:8090/api/v1/auth/send-email?email=helmerluis@hotmail.com
+	// 	test := gocore.NewGetRouter("/auth/send-email", authController.SendEmailTest).SetAPIKeyRequired()
+	// 	server.AddRouter(test)
+	// }
 
-	server.SetSystemConfig(*core.GetSystemConfigs()).
-		SetPort(8090).
-		Start()
+	// server.SetSystemConfig(*gocore.GetSystemConfigs()).
+	// 	SetPort(8090).
+	// 	Start()
 }

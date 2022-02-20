@@ -12,11 +12,11 @@ type RegistrationData struct {
 }
 
 type IAuthRepository interface {
-	FindUser(email string) *models.User
-	UpdateUser(email string, data UpdateData) *models.User
-	VerifyUser(email string) bool
-	AddUser(user models.User) string
-	DeleteUser(email string) bool
+	FindUser(email string) (*models.User, *errors.Error)
+	UpdateUser(email string, data UpdateData) (*models.User, *errors.Error)
+	VerifyUser(email string) (bool, *errors.Error)
+	AddUser(user models.User) (string, *errors.Error)
+	DeleteUser(email string) (bool, *errors.Error)
 	IAbstractRepository
 }
 
@@ -27,7 +27,7 @@ type IAuthService interface {
 }
 
 type IAuthMessagingService interface {
-	SendVerifyEmail(data RegistrationData) (bool, errors.HttpError)
-	SendResetPasswordEmail(email string) (bool, errors.HttpError)
+	SendVerifyEmail(data RegistrationData) (bool, errors.Error)
+	SendResetPasswordEmail(email string) (bool, errors.Error)
 	IAbstractMessagingService
 }

@@ -16,32 +16,9 @@ const (
 	InternalErr     = Code("INTERNAL")
 )
 
-// HttpError struct
-type HttpError struct {
-	Error
-}
-
-// NewHttpError geneartes an error for the gin Ctx
-func NewHttpError() HttpError {
-	var someError HttpError
-	someError.SetNilError()
-	return someError
-}
-
-// SetNilError function for nil error on Error
-func (e *HttpError) SetNilError() *HttpError {
-	e.Error.SetNilError()
-	return e
-}
-
-// IsNilError function to comprove nil error on Error
-func (e *HttpError) IsNilError() bool {
-	return e.Error.IsNilError()
-}
-
 // NewBindingTypeError geneartes an error for the gin Ctx
-func NewBindingTypeError(err error) HttpError {
-	var someError HttpError
+func NewBindingTypeError(err error) Error {
+	var someError Error
 	someError.ErrorCode = BindingErr
 	someError.HttpErrorCode = http.StatusBadRequest
 	someError.PrimitiveErr = &err
@@ -55,7 +32,7 @@ func NewBindingTypeError(err error) HttpError {
 }
 
 // SetBadRequest function for 400 HTTP error code
-func (e *HttpError) SetBadRequest(err ...error) {
+func (e *Error) SetBadRequest(err ...error) {
 	if IsEmptyErrArr(err...) {
 		err = make([]error, 1)
 		err[0] = fmt.Errorf("bad request")
@@ -66,7 +43,7 @@ func (e *HttpError) SetBadRequest(err ...error) {
 }
 
 // StatusUnauthorized function for 401 HTTP error code
-func (e *HttpError) SetUnauthorized(err ...error) {
+func (e *Error) SetUnauthorized(err ...error) {
 	if IsEmptyErrArr(err...) {
 		err = make([]error, 1)
 		err[0] = fmt.Errorf("content unauthorized")
@@ -77,7 +54,7 @@ func (e *HttpError) SetUnauthorized(err ...error) {
 }
 
 // SetForbidden function for 403 HTTP error code
-func (e *HttpError) SetForbidden(err ...error) {
+func (e *Error) SetForbidden(err ...error) {
 	if IsEmptyErrArr(err...) {
 		err = make([]error, 1)
 		err[0] = fmt.Errorf("content forbidden")
@@ -88,7 +65,7 @@ func (e *HttpError) SetForbidden(err ...error) {
 }
 
 // SetNotFound function for 404 HTTP error code
-func (e *HttpError) SetNotFound(err ...error) {
+func (e *Error) SetNotFound(err ...error) {
 	if IsEmptyErrArr(err...) {
 		err = make([]error, 1)
 		err[0] = fmt.Errorf("content not found")
@@ -99,7 +76,7 @@ func (e *HttpError) SetNotFound(err ...error) {
 }
 
 // SetInternalServerError function for 500 HTTP error code
-func (e *HttpError) SetInternalServerError(err ...error) {
+func (e *Error) SetInternalServerError(err ...error) {
 	if IsEmptyErrArr(err...) {
 		err = make([]error, 1)
 		err[0] = fmt.Errorf("internal server error. Try again or later")
