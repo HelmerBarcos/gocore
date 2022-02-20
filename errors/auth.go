@@ -36,6 +36,17 @@ func NewAuthError() AuthError {
 	return someError
 }
 
+// SetNilError function for nil error on Error
+func (e *AuthError) SetNilError() *AuthError {
+	e.Error.SetNilError()
+	return e
+}
+
+// IsNilError function to comprove nil error on Error
+func (e *AuthError) IsNilError() bool {
+	return e.IsNilError()
+}
+
 // SetUserDontExistError function for 404 HTTP error code
 func (e *AuthError) SetUserDontExistError(filter string, err ...error) {
 
