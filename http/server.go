@@ -51,6 +51,7 @@ func (s *Server) Start() {
 		case http.MethodDelete:
 			s.ginEngine.DELETE(router.path, router.handlers...)
 		default:
+			// TODO
 			fmt.Printf("Method %s not handled\n", router.method)
 		}
 	}
@@ -59,6 +60,7 @@ func (s *Server) Start() {
 		log.Fatal(err)
 	}
 
+	// TODO
 	fmt.Printf("Http server successfully started at port %d\n", s.port)
 }
 

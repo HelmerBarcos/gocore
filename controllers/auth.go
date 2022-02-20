@@ -33,7 +33,6 @@ func (s *AuthController) SendEmailTest(ctx *gin.Context) {
 	email := ctx.Query("email")
 	if email != "" {
 
-		fmt.Println("has service ", s.authService.HasMessagingService())
 		if s.authService.HasMessagingService() {
 			data := interfaces.RegistrationData{
 				Name:             "Test User",
