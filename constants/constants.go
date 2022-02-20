@@ -10,22 +10,15 @@ const (
 const CoreTimeFormat = time.RFC1123
 
 const (
-	Active        = "active"
-	Inactive      = "inactive"
-	Locked        = "locked"
-	Closed        = "closed"
-	Created       = "created"
-	Accepted      = "accepted"
-	Rejected      = "rejected"
-	Paid          = "paid"
-	Pending       = "pending"
-	Confirmed     = "confirmed"
-	Cancelled     = "cancelled"
-	Succeeded     = "succeeded"
-	Male          = "male"
-	Female        = "female"
-	Other         = "other"
-	PasswordReset = "password_reset"
+	Inactive  = "inactive"
+	Closed    = "closed"
+	Created   = "created"
+	Accepted  = "accepted"
+	Rejected  = "rejected"
+	Paid      = "paid"
+	Confirmed = "confirmed"
+	Cancelled = "cancelled"
+	Succeeded = "succeeded"
 )
 
 const (

@@ -1,8 +1,19 @@
 package models
 
+import (
+	"time"
+
+	"gitlab.com/barcos.co/gocore/constants"
+	"gitlab.com/barcos.co/gocore/models/base"
+)
+
 type User struct {
-	Email     string `json:"email"`
-	FirstName string `json:"first_name"`
-	LastName  string `json:"last_name"`
-	BaseModel
+	base.Document       `bson:",inline"`
+	Email               base.Email           `bson:"email" json:"email"`
+	FirstName           string               `bson:"first_name,omitempty" json:"first_name,omitempty"`
+	LastName            string               `bson:"last_name,omitempty" json:"last_name,omitempty"`
+	Password            string               `bson:"password,omitempty" json:"password,omitempty"`
+	PasswordLastResetAt *time.Time           `bson:"password_reset_at,omitempty" json:"password_reset_at,omitempty"`
+	State               constants.UserState  `bson:"state,omitempty" json:"state,omitempty"`
+	Gender              constants.UserGender `bson:"gender,omitempty" json:"gender,omitempty"`
 }

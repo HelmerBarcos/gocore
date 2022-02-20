@@ -4,6 +4,7 @@ import (
 	"gitlab.com/barcos.co/gocore/errors"
 	"gitlab.com/barcos.co/gocore/interfaces"
 	"gitlab.com/barcos.co/gocore/models"
+	"gitlab.com/barcos.co/gocore/models/base"
 )
 
 type MailjetClient struct {
@@ -68,13 +69,13 @@ func (r MyRepository) DeleteUser(email string) bool {
 func (r MyRepository) Connect() bool {
 	return false
 }
-func (r MyRepository) FindDocument(Id string) *models.BaseModel {
-	return &models.BaseModel{}
+func (r MyRepository) FindDocument(Id string) *base.Document {
+	return &base.Document{}
 }
 func (r MyRepository) UpdateDocument(Id string, data interfaces.UpdateData) *models.User {
 	return &models.User{}
 }
-func (r MyRepository) AddDocument(document models.BaseModel) string {
+func (r MyRepository) AddDocument(document base.Document) string {
 	return "AddDocument"
 }
 func (r MyRepository) DeleteDocument(Id string) bool {
