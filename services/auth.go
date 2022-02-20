@@ -43,7 +43,7 @@ func (s *AuthService) ValidateAPIKey(knowAPIKeys []string) gin.HandlerFunc {
 		APIKey := c.GetHeader(constants.APIKeyHeader)
 
 		if APIKey == "" {
-			c.AbortWithStatusJSON(someErr.ErrorCode, someErr.JSON())
+			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
 			return
 		}
 
@@ -61,7 +61,7 @@ func (s *AuthService) ValidateAPIKey(knowAPIKeys []string) gin.HandlerFunc {
 		// 	return
 		// }
 
-		c.AbortWithStatusJSON(someErr.ErrorCode, someErr.JSON())
+		c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
 	}
 }
 
@@ -74,7 +74,7 @@ func Authenticate() gin.HandlerFunc {
 		// Fetch token from the headers
 		requiredToken := c.GetHeader(constants.AuthorizationHeader)
 		if len(requiredToken) == 0 {
-			c.AbortWithStatusJSON(someErr.ErrorCode, someErr.JSON())
+			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
 			return
 		}
 
@@ -82,7 +82,7 @@ func Authenticate() gin.HandlerFunc {
 		if len(splittedToken) != 2 || strings.ToLower(splittedToken[0]) != "bearer" {
 			primErr := fmt.Errorf("wrong bearer token format on Authorization Header")
 			someErr.PrimitiveErr = &primErr
-			c.AbortWithStatusJSON(someErr.ErrorCode, someErr.JSON())
+			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
 			return
 		}
 
@@ -90,13 +90,13 @@ func Authenticate() gin.HandlerFunc {
 		jwtToken, claims, err := helpers.DecodeJWT(splittedToken[1], false)
 		if err != nil {
 			someErr.PrimitiveErr = &err
-			c.AbortWithStatusJSON(someErr.ErrorCode, someErr.JSON())
+			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
 			return
 		}
 
 		// TODO
 		// if _, err := helpers.VerifyObjectIDs(claims.Subject); !err.IsNilError() {
-		// 	c.AbortWithStatusJSON(someErr.ErrorCode, someErr.JSON())
+		// 	c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
 		// 	return
 		// }
 
