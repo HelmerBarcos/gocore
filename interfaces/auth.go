@@ -5,6 +5,12 @@ import (
 	"gitlab.com/barcos.co/gocore/models"
 )
 
+type RegistrationData struct {
+	Name             string
+	Email            string
+	VerificationLink string
+}
+
 type IAuthRepository interface {
 	FindUser(email string) *models.User
 	UpdateUser(email string, data UpdateData) *models.User
@@ -21,7 +27,7 @@ type IAuthService interface {
 }
 
 type IAuthMessagingService interface {
-	SendVerifyEmail(email string) (bool, errors.HttpError)
+	SendVerifyEmail(data RegistrationData) (bool, errors.HttpError)
 	SendResetPasswordEmail(email string) (bool, errors.HttpError)
 	IAbstractMessagingService
 }
