@@ -65,7 +65,26 @@ func (controller *AuthController) VerifyAccount(ctx *gin.Context) {
 }
 
 func (controller *AuthController) Login(ctx *gin.Context) {
-	ctx.JSON(http.StatusOK, gin.H{"path": ctx.FullPath(), "number": 2})
+
+	var err *errors.Error
+	email, password, ok := ctx.Request.BasicAuth()
+	err.SetUnauthorized()
+
+	if !ok || email == "" || password == "" {
+		ctx.JSON(err.HttpErrorCode, err.JSON())
+		return
+	}
+
+	jsonRes, err := controller.authService.AuthenticateUser(email, password)
+	if !err.IsNilError() {
+		ctx.JSON(err.HttpErrorCode, err.JSON())
+		return
+	}
+
+	// TODO -> ensure httpOnly and secured cookie
+	// c.SetCookie(TokenCookieName, jwtToken, TokenCookieMaxAge, "/", "", false, false)
+	ctx.JSON(http.StatusOK, jsonRes)
+
 }
 
 func (controller *AuthController) PasswordReset(ctx *gin.Context) {
