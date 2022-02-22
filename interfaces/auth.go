@@ -26,7 +26,7 @@ type IAuthService interface {
 	ResetUserPassword(email string) *errors.Error                                // -> send email for restet
 	ChangeUserPassword(payload json.AuthChangeUserPasswordPayload) *errors.Error // verify token and so change pwd
 
-	GetAuthRepository() *IAuthRepository
+	GetAuthRepository() IAuthRepository
 	HasAuthRepository() bool
 
 	GetMessagingService() IAuthMessagingService

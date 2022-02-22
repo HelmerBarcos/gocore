@@ -21,10 +21,10 @@ const prefix = "Auth Service"
 type AuthService struct {
 	models.AstractService
 	messagingService  interfaces.IAuthMessagingService
-	authRepositoryRef *interfaces.IAuthRepository
+	authRepositoryRef interfaces.IAuthRepository
 }
 
-func NewAuthService(messagingService interfaces.IAuthMessagingService, authRepositoryRef *interfaces.IAuthRepository) *AuthService {
+func NewAuthService(messagingService interfaces.IAuthMessagingService, authRepositoryRef interfaces.IAuthRepository) *AuthService {
 	s := AuthService{messagingService: messagingService, authRepositoryRef: authRepositoryRef}
 	s.SetName("Auth Service")
 	return &s
@@ -42,7 +42,7 @@ func (service *AuthService) HasAuthRepository() bool {
 	return service.authRepositoryRef != nil
 }
 
-func (service *AuthService) GetAuthRepository() *interfaces.IAuthRepository {
+func (service *AuthService) GetAuthRepository() interfaces.IAuthRepository {
 	return service.authRepositoryRef
 }
 
@@ -63,8 +63,7 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 		verificationLink := fmt.Sprintf("https://api.sos.barcos.co/verify_account?verification_token=%s", jwt)
 		payload := factory.NewRegisterMessagingPayload(user, verificationLink)
 
-		repo := *service.GetAuthRepository()
-		userId, someErr := repo.AddUser(*user)
+		userId, someErr := service.GetAuthRepository().AddUser(*user)
 		if !someErr.IsNilError() {
 			return nil, someErr
 		}

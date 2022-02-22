@@ -7,9 +7,9 @@ Auth pkg written in Golang
 - list all tags -> `git tag -n`
 - delete tag `git tag -d tag_name`
 
-- `git tag vx.x.x` example `export V=v0.0.10 && git tag $V && git push origin $V`
+- `git tag vx.x.x` example `export V=v0.0.12 && git tag $V && git push origin $V`
 - `git push origin vx.x.x`
-- https://blog.golang.org/publishing-go-modules
+- https://blog.golang.org/publishing-go-modules^
 - https://blog.golang.org/v2-go-modules
 
 
