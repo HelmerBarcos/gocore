@@ -45,45 +45,49 @@ func (service *AuthService) HasAuthRepository() bool {
 func (service *AuthService) GetAuthRepository() interfaces.IAuthRepository {
 	return service.authRepositoryRef
 }
-
 func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload) (*models.User, *errors.Error) {
-	var user models.User
-	var someErr errors.Error
-	someErr.SetInternalServerError()
+
+	user := models.User{}
+	var someErr *errors.Error
 
 	if service.HasAuthRepository() {
 
-		user, someErr := factory.NewUser(payload)
+		createdUser, someErr := factory.NewUser(payload)
 		if !someErr.IsNilError() {
 			return nil, someErr
 		}
+		user = *createdUser
 
 		jwt, _ := helpers.GenerateNonAuthJWT(payload.Email)
 		// TODO chnage to a system var
 		verificationLink := fmt.Sprintf("https://api.sos.barcos.co/verify_account?verification_token=%s", jwt)
-		payload := factory.NewRegisterMessagingPayload(user, verificationLink)
+		payload := factory.NewRegisterMessagingPayload(createdUser, verificationLink)
 
-		userId, someErr := service.GetAuthRepository().AddUser(*user)
+		userId, someErr := service.GetAuthRepository().AddUser(*createdUser)
 		if !someErr.IsNilError() {
 			return nil, someErr
 		}
 
 		if service.HasMessagingService() {
-			_, someErr := service.GetMessagingService().SendVerifyEmail(*payload)
-			if !someErr.IsNilError() {
-				return nil, &someErr
-			}
+			_, *someErr = service.GetMessagingService().SendVerifyEmail(*payload)
 		} else {
 			logger.SLogInfof(prefix, "No messaging service provided")
+			someErr.SetInternalServerError()
+		}
+
+		if !someErr.IsNilError() {
+			return nil, someErr
 		}
 
 		user.ID = userId
+		someErr.SetNilError()
 
 	} else {
 		someErr.SetNoAuthRepoError()
+		logger.SLogInfof(prefix, "No auth repository provided")
 	}
 
-	return &user, &someErr
+	return &user, someErr
 }
 
 func (service *AuthService) VerifyUserEmail(payload json.AuthVerficationPayload) *errors.Error {

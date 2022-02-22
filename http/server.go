@@ -40,7 +40,7 @@ func (s *Server) SetSystemConfig(systemConfig system.SystemConfig) *Server {
 
 func (s *Server) Start() {
 
-	helpers.RegisterCustomsValidatiors()
+	helpers.RegisterCustomsValidators()
 
 	for _, router := range s.routers {
 

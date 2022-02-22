@@ -7,12 +7,12 @@ import (
 	"github.com/go-playground/validator/v10"
 )
 
-func RegisterCustomsValidatiors() {
+func RegisterCustomsValidators() {
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
 		v.RegisterTagNameFunc(bukyCustomTagNameFunc)
 		// v.RegisterValidation("bukyGender", bukyGender)
 		// v.RegisterValidation("bukyMobilePhone", bukyMobilePhone)
-		v.RegisterValidation("bukyPassword", gocorePassword)
+		v.RegisterValidation("gocorePassword", gocorePassword)
 		// v.RegisterValidation("objectID", objectID)
 
 	}
