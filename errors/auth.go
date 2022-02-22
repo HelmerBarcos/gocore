@@ -11,6 +11,7 @@ const (
 	UserDontExistErr   = Code("USER_DONT_EXIST")
 	RegisteredEmailErr = Code("REGISTERED_EMAIL")
 	// EmailValidationNeededErr = errors.Code("EMAIL_VALIDATION_NEEDED")
+	NoAuthRepoErr = Code("NO_AUTH_REPO")
 )
 
 // SetUserDontExistError function for 404 HTTP error code
@@ -34,4 +35,10 @@ func (e *Error) SetUserAlreadyExistError(filter string, err ...error) {
 	e.ErrorCode = RegisteredEmailErr
 	e.HttpErrorCode = http.StatusForbidden
 	e.PrimitiveErr = &err[0]
+}
+
+// SetNoAuthRepoError function for 404 HTTP error code
+func (e *Error) SetNoAuthRepoError() {
+	e.SetBadRequest()
+	e.ErrorCode = NoAuthRepoErr
 }

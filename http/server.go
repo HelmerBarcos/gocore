@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gitlab.com/barcos.co/gocore/helpers"
 	"gitlab.com/barcos.co/gocore/services"
 	"gitlab.com/barcos.co/gocore/system"
 )
@@ -38,6 +39,8 @@ func (s *Server) SetSystemConfig(systemConfig system.SystemConfig) *Server {
 }
 
 func (s *Server) Start() {
+
+	helpers.RegisterCustomsValidatiors()
 
 	for _, router := range s.routers {
 

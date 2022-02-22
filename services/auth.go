@@ -6,30 +6,109 @@ import (
 
 	"gitlab.com/barcos.co/gocore/constants"
 	"gitlab.com/barcos.co/gocore/errors"
+	"gitlab.com/barcos.co/gocore/factory"
 	"gitlab.com/barcos.co/gocore/helpers"
 	"gitlab.com/barcos.co/gocore/interfaces"
+	"gitlab.com/barcos.co/gocore/logger"
 	"gitlab.com/barcos.co/gocore/models"
+	"gitlab.com/barcos.co/gocore/models/json"
 
 	"github.com/gin-gonic/gin"
 )
 
+const prefix = "Auth Service"
+
 type AuthService struct {
 	models.AstractService
-	messagingService interfaces.IAuthMessagingService
+	messagingService  interfaces.IAuthMessagingService
+	authRepositoryRef interfaces.IAuthRepository
 }
 
-func NewAuthService(messagingService interfaces.IAuthMessagingService) *AuthService {
-	s := AuthService{messagingService: messagingService}
+func NewAuthService(messagingService interfaces.IAuthMessagingService, authRepositoryRef interfaces.IAuthRepository) *AuthService {
+	s := AuthService{messagingService: messagingService, authRepositoryRef: authRepositoryRef}
 	s.SetName("Auth Service")
 	return &s
 }
 
-func (s *AuthService) HasMessagingService() bool {
-	return s.messagingService != nil
+func (service *AuthService) HasMessagingService() bool {
+	return service.messagingService != nil
 }
 
-func (s *AuthService) GetMessagingService() interfaces.IAuthMessagingService {
-	return s.messagingService
+func (service *AuthService) GetMessagingService() interfaces.IAuthMessagingService {
+	return service.messagingService
+}
+
+func (service *AuthService) HasAuthRepository() bool {
+	return service.authRepositoryRef != nil
+}
+
+func (service *AuthService) GetAuthRepository() interfaces.IAuthRepository {
+	return service.authRepositoryRef
+}
+
+func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload) (*models.User, *errors.Error) {
+	var user models.User
+	var someErr errors.Error
+	someErr.SetInternalServerError()
+
+	if service.HasAuthRepository() {
+
+		user, someErr := factory.NewUser(payload)
+		if !someErr.IsNilError() {
+			return nil, someErr
+		}
+
+		jwt, _ := helpers.GenerateNonAuthJWT(payload.Email)
+		// TODO chnage to a system var
+		verificationLink := fmt.Sprintf("https://api.sos.barcos.co/verify_account?verification_token=%s", jwt)
+		payload := factory.NewRegisterMessagingPayload(user, verificationLink)
+
+		userId, someErr := service.GetAuthRepository().AddUser(*user)
+		if !someErr.IsNilError() {
+			return nil, someErr
+		}
+
+		if service.HasMessagingService() {
+			_, someErr := service.GetMessagingService().SendVerifyEmail(*payload)
+			if !someErr.IsNilError() {
+				return nil, &someErr
+			}
+		} else {
+			logger.SLogInfof(prefix, "No messaging service provided")
+		}
+
+		user.ID = userId
+
+	} else {
+		someErr.SetNoAuthRepoError()
+	}
+
+	return &user, &someErr
+}
+
+func (service *AuthService) VerifyUserEmail(payload json.AuthVerficationPayload) *errors.Error {
+	var someErr errors.Error
+	return someErr.SetNilError()
+}
+
+func (service *AuthService) AuthenticateUser(email string, password string) (*json.AuthToken, *errors.Error) {
+	var someErr errors.Error
+
+	return &json.AuthToken{}, someErr.SetNilError()
+}
+
+// TODO -> the user can reset a pwd by clicking a btn. He/she recive an email with a comfirmation link
+// on that link he could create another password
+// -> send email for restet
+func (service *AuthService) ResetUserPassword(email string) *errors.Error {
+	var someErr errors.Error
+	return someErr.SetNilError()
+}
+
+// verify token and so change pwd
+func (service *AuthService) ChangeUserPassword(payload json.AuthChangeUserPasswordPayload) *errors.Error {
+	var someErr errors.Error
+	return someErr.SetNilError()
 }
 
 // ValidateAPIKey func

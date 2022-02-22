@@ -1,0 +1,47 @@
+package json
+
+import (
+	"gitlab.com/barcos.co/gocore/constants"
+	"golang.org/x/text/language"
+)
+
+type AuthRegisterPayload struct {
+	// TODO find a locale for verification
+	// Locale    language.Tag `json:"locale" binding:"??"`
+	Email     string `json:"email" binding:"required,email"`
+	FirstName string `json:"first_name" binding:"required,min=2,max=100"`
+	LastName  string `json:"last_name" binding:"required,min=2,max=100"`
+	// TODO register the custom bindig
+	// Gender   constants.UserGender `json:"gender" binding:"required,gocoreGender"`
+	Password string `json:"password" binding:"required,min=8,gocorePassword"`
+}
+
+type AuthRegisterResult struct {
+	UserId string `json:"user_id"`
+	// VerificationToken string `json:"verification_token"`
+}
+
+type AuthVerficationPayload struct {
+	VerificationToken string `json:"verification_token" binding:"required"`
+}
+
+type AuthRegisterMessagingPayload struct {
+	FirstName        string
+	LastName         string
+	Email            string
+	Locale           language.Tag
+	VerificationLink string
+	Gender           constants.UserGender
+}
+
+type AuthToken struct {
+	AccessToken  string `json:"access_token" binding:"required"`
+	ExpiresIn    int    `json:"expires_in" binding:"required"`
+	RefreshToken string `json:"refresh_token" binding:"required"`
+}
+
+type AuthChangeUserPasswordPayload struct {
+	OldPassword       string `json:"old_password" binding:"required"`
+	NewPassword       string `json:"new_password" binding:"required"`
+	VerificationToken string `json:"verification_token" binding:"required"`
+}

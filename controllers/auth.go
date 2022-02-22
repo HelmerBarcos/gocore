@@ -5,7 +5,12 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gitlab.com/barcos.co/gocore/constants"
+	"gitlab.com/barcos.co/gocore/errors"
+	"gitlab.com/barcos.co/gocore/factory"
 	"gitlab.com/barcos.co/gocore/interfaces"
+	"gitlab.com/barcos.co/gocore/models/json"
+	"golang.org/x/text/language"
 )
 
 type AuthController struct {
@@ -25,11 +30,41 @@ func NewAuthController(service interfaces.IAuthService, repository interfaces.IA
 	return &AuthController{authService: service, authrepository: repository}
 }
 
-func (controller *AuthController) SignIn(ctx *gin.Context) {
-	ctx.JSON(http.StatusOK, gin.H{"path": ctx.FullPath(), "number": 1})
+func (controller *AuthController) Register(ctx *gin.Context) {
+	var someErr *errors.Error
+	var jsonReq json.AuthRegisterPayload
+
+	if err := ctx.ShouldBindJSON(&jsonReq); err != nil {
+		err := errors.NewBindingTypeError(err)
+		ctx.JSON(err.HttpErrorCode, err.JSON())
+		return
+	}
+
+	// currentLocale := language.English
+	// lans, _, err := language.ParseAcceptLanguage(ctx.GetHeader(constants.AcceptLanguageHeader))
+	// if err == nil || len(lans) > 0 {
+	// 	currentLocale = lans[0]
+	// }
+	user, someErr := controller.authService.RegisterUserByEmail(jsonReq)
+	if !someErr.IsNilError() {
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	// if !gocore.GetSystemConfigs().IsDebugMode() {
+	// 	result.DeleteVerifyToken()
+	// 	ctx.JSON(http.StatusCreated, result)
+	// 	return
+	// }
+	ctx.JSON(http.StatusCreated, factory.NewRegisterResponse(user))
 }
 
-func (controller *AuthController) SignUp(ctx *gin.Context) {
+func (controller *AuthController) VerifyAccount(ctx *gin.Context) {
+	verificationToken := ctx.Query("verification_token")
+	ctx.JSON(http.StatusOK, gin.H{"verification_token": verificationToken})
+}
+
+func (controller *AuthController) Login(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"path": ctx.FullPath(), "number": 2})
 }
 
@@ -42,10 +77,13 @@ func (controller *AuthController) SendEmailTest(ctx *gin.Context) {
 	if email != "" {
 
 		if controller.authService.HasMessagingService() {
-			data := interfaces.RegistrationData{
-				Name:             "Test User",
+			data := json.AuthRegisterMessagingPayload{
+				FirstName:        "Helmer",
+				LastName:         "Barcos",
 				Email:            email,
+				Locale:           language.English,
 				VerificationLink: "https://barcos.co",
+				Gender:           constants.Male,
 			}
 			ok, err := controller.authService.GetMessagingService().SendVerifyEmail(data)
 
