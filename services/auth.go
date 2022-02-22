@@ -2,6 +2,7 @@ package services
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"gitlab.com/barcos.co/gocore/constants"
@@ -17,6 +18,8 @@ import (
 )
 
 const prefix = "Auth Service"
+
+var domain = os.Getenv(constants.DOMAIN_ENV)
 
 type AuthService struct {
 	models.AstractService
@@ -60,7 +63,7 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 
 		jwt, _ := helpers.GenerateNonAuthJWT(payload.Email)
 		// TODO chnage to a system var
-		verificationLink := fmt.Sprintf("https://api.sos.barcos.co/verify_account?verification_token=%s", jwt)
+		verificationLink := fmt.Sprintf("https://%s/verify_account?verification_token=%s", domain, jwt)
 		payload := factory.NewRegisterMessagingPayload(createdUser, verificationLink)
 
 		userId, someErr := service.GetAuthRepository().AddUser(*createdUser)
@@ -98,7 +101,47 @@ func (service *AuthService) VerifyUserEmail(payload json.AuthVerficationPayload)
 func (service *AuthService) AuthenticateUser(email string, password string) (*json.AuthToken, *errors.Error) {
 	var someErr errors.Error
 
-	return &json.AuthToken{}, someErr.SetNilError()
+	var resPayload json.AuthToken = json.AuthToken{}
+	someErr.SetUnauthorized()
+	// withPassword, withToken := false, true
+
+	user, err := service.authRepositoryRef.FindUser(email)
+	if !err.IsNilError() {
+		return &resPayload, err
+	}
+
+	// if user != nil && !user.IsVerified() {
+	// 	someErr.SetForbidden()
+	// 	someErr.BukyErrorCode = errors.EmailValidationNeededErr
+	// 	return resPayload, nil, someErr
+	// }
+
+	if !helpers.ComparePasswords(user.Password, password) {
+		return &resPayload, &someErr
+	}
+
+	// if !withPassword {
+	// 	user.Password = ""
+	// }
+
+	// if !withToken {
+	// 	someErr.SetNilError()
+	// 	return resPayload, user, someErr
+	// }
+
+	accessToken, expiresIn, err2 := helpers.
+		GenerateAccessJWT(user.ID, user.Email.Email, user.FirstName, user.LastName, nil)
+	refreshToken, err3 := helpers.GenerateRefreshJWT(user.ID, user.Email.Email)
+	if err2 != nil || err3 != nil {
+		someErr.SetInternalServerError()
+		return &resPayload, &someErr
+	}
+
+	someErr.SetNilError()
+	resPayload.AccessToken = accessToken
+	resPayload.ExpiresIn = expiresIn
+	resPayload.RefreshToken = refreshToken
+	return &resPayload, &someErr
 }
 
 // TODO -> the user can reset a pwd by clicking a btn. He/she recive an email with a comfirmation link
