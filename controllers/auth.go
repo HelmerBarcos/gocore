@@ -220,7 +220,7 @@ func (controller *AuthController) ResetPassword(ctx *gin.Context) {
 		someErr = controller.GetAuthService().SendResetPasswordEmail(queryReq.Email)
 	}
 
-	if someErr.IsNilError() {
+	if !someErr.IsNilError() {
 		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
 		return
 	}

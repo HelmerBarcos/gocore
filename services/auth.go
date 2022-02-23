@@ -95,7 +95,8 @@ func (service *AuthService) VerifyUserEmail(payload request.AuthVerficationPaylo
 
 	// user already verified
 	if user.IsVerified() {
-		return someErr.SetNilError()
+		someErr.SetForbidden()
+		return someErr
 	}
 
 	if err != nil {
@@ -154,8 +155,6 @@ func (service *AuthService) AuthenticateUser(email string, password string) (*re
 
 	controller := service.GetAuthController()
 
-	someErr.SetUnauthorized()
-
 	user, someErr = controller.GetAuthRepository().FindUser(email)
 	if !someErr.IsNilError() {
 		return nil, someErr
@@ -167,18 +166,19 @@ func (service *AuthService) AuthenticateUser(email string, password string) (*re
 	}
 
 	if !helpers.ComparePasswords(user.Password, password) {
+		someErr.SetUnauthorized()
 		return nil, someErr
 	}
 
 	accessToken, expiresIn, err = helpers.NewAccessJWT(factory.NewJWTClaims(user))
 	if err != nil {
-		someErr.SetInternalServerError()
+		someErr.SetInternalServerError(err)
 		return nil, someErr
 	}
 
 	refreshToken, err = helpers.NewRefreshJWT(user.GetID(), user.GetEmail())
 	if err != nil {
-		someErr.SetInternalServerError()
+		someErr.SetInternalServerError(err)
 		return nil, someErr
 	}
 
@@ -202,13 +202,13 @@ func (service *AuthService) RefreshAccessToken(refreshToken string) (*request.Au
 
 	accessToken, expiresIn, err := helpers.NewAccessJWT(factory.NewJWTClaims(user))
 	if err != nil {
-		someErr.SetInternalServerError()
+		someErr.SetInternalServerError(err)
 		return nil, someErr
 	}
 
 	refreshToken, err = helpers.NewRefreshJWT(user.GetID(), user.GetEmail())
 	if err != nil {
-		someErr.SetInternalServerError()
+		someErr.SetInternalServerError(err)
 		return nil, someErr
 	}
 
@@ -237,8 +237,11 @@ func (service *AuthService) SendResetPasswordEmail(email string) errors.Error {
 			verificationLink := service.newResetPasswordLink(user.GetEmail())
 			mesagingPayload := *factory.NewResetPasswordMessagingPayload(user, verificationLink)
 			_, someErr = controller.GetAuthMessagingService().SendResetPasswordEmail(mesagingPayload)
+			if !someErr.IsNilError() {
+				return someErr
+			}
 
-			return someErr.SetNilError()
+			someErr.SetNilError()
 		} else {
 			logger.SLogInfof(service.GetName(), "No messaging service provided")
 			someErr.SetInternalServerError()
@@ -335,9 +338,7 @@ func (s *AuthService) ValidateAPIKey(knowAPIKeys []string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var someErr errors.Error
 
-		someErr.SetForbidden()
-		primErr := fmt.Errorf("unauthorized api_key")
-		someErr.PrimitiveErr = &primErr
+		someErr.SetForbidden(fmt.Errorf("unauthorized api_key"))
 		APIKey := c.GetHeader(constants.APIKeyHeader)
 
 		if APIKey == "" {
@@ -378,8 +379,7 @@ func Authenticate() gin.HandlerFunc {
 
 		splittedToken := strings.SplitN(requiredToken, " ", 2)
 		if len(splittedToken) != 2 || strings.ToLower(splittedToken[0]) != "bearer" {
-			primErr := fmt.Errorf("wrong bearer token format on Authorization Header")
-			someErr.PrimitiveErr = &primErr
+			someErr.SetUnauthorized(fmt.Errorf("wrong bearer token format on Authorization Header"))
 			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
 			return
 		}
@@ -387,7 +387,7 @@ func Authenticate() gin.HandlerFunc {
 		// Get email from encoded token
 		jwtToken, claims, err := helpers.DecodeJWT(splittedToken[1], false)
 		if err != nil {
-			someErr.PrimitiveErr = &err
+			someErr.SetUnauthorized(err)
 			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
 			return
 		}
