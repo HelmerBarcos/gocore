@@ -8,7 +8,7 @@ import (
 // Email struct for emails
 type Email struct {
 	VerifiedDocument `bson:",inline"`
-	Email            string `bson:"email" json:"email"`
+	Email            string `bson:"email,omitempty" json:"email"`
 }
 
 // func (e *Email) Reset() {
