@@ -23,6 +23,7 @@ const (
 
 const (
 	IDParam                = "id"
+	EmailParam             = "email"
 	VerificationTokenParam = "verification_token"
 )
 

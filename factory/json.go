@@ -24,6 +24,18 @@ func NewRegisterMessagingPayload(user *models.User, verificationLink string) *re
 	}
 }
 
+func NewResetPasswordMessagingPayload(user *models.User, verificationLink string) *request.AuthResetPasswordEmailMessagingPayload {
+	return &request.AuthRegisterMessagingPayload{
+		FirstName: user.FirstName,
+		LastName:  user.LastName,
+		Email:     user.Email.Email,
+		// TODO chnage language
+		Locale:           language.English,
+		VerificationLink: verificationLink,
+		Gender:           user.Gender,
+	}
+}
+
 func NewAuthToken(accessToken string, expiresIn float64, refreshToken string) *request.AuthToken {
 	return &request.AuthToken{
 		AccessToken:  accessToken,

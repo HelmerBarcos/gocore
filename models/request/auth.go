@@ -1,10 +1,5 @@
 package request
 
-import (
-	"gitlab.com/barcos.co/gocore/constants"
-	"golang.org/x/text/language"
-)
-
 type AuthRegisterPayload struct {
 	// TODO find a locale for verification
 	// Locale    language.Tag `json:"locale" binding:"??"`
@@ -25,14 +20,8 @@ type AuthVerficationPayload struct {
 	VerificationToken string `json:"verification_token" form:"verification_token" binding:"required"`
 }
 
-type AuthRegisterMessagingPayload struct {
-	FirstName        string
-	LastName         string
-	Email            string
-	Locale           language.Tag
-	VerificationLink string
-	Gender           constants.UserGender
-}
+type AuthRegisterMessagingPayload = BaseMessagingPayload
+type AuthResetPasswordEmailMessagingPayload = BaseMessagingPayload
 
 type AuthTokenRequestPayload struct {
 	GrantType    string `json:"grant_type" form:"grant_type" binding:"required"`
@@ -48,10 +37,11 @@ type AuthToken struct {
 
 type AuthResetPasswordQuery struct {
 	VerificationToken string `form:"verification_token"`
+	Email             string `form:"email" binding:"required,email"`
 }
 
 type AuthResetPasswordJSON struct {
 	OldPassword       string `json:"old_password" binding:"required"`
-	NewPassword       string `json:"new_password" binding:"required"`
+	NewPassword       string `json:"new_password" binding:"required,gocorePassword"`
 	VerificationToken string `json:"verification_token" binding:"required"`
 }

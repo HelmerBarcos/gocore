@@ -41,3 +41,20 @@ func NewUser(payload request.AuthRegisterPayload) (*models.User, errors.Error) {
 
 	return &user, someErr
 }
+
+func NewUserWithPassword(password string) (*models.User, errors.Error) {
+	now := time.Now()
+	hashedPassword, someErr := helpers.NewHashedPasswordFromString(password)
+	if !someErr.IsNilError() {
+		return nil, someErr
+	}
+
+	user := models.User{
+		Password: hashedPassword,
+		State:    constants.Active,
+	}
+
+	user.UpdatedAt = &now
+
+	return &user, someErr
+}

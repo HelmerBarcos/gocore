@@ -56,8 +56,8 @@ type IAuthService interface {
 
 	// TODO -> the user can reset a pwd by clicking a btn. He/she recive an email with a comfirmation link
 	// on that link he could create another password
-	ResetUserPassword(email string) errors.Error                           // -> send email for restet
-	ChangeUserPassword(payload request.AuthResetPasswordJSON) errors.Error // verify token and so change pwd
+	SendResetPasswordEmail(email string) errors.Error                 // -> send email for restet
+	ResetPassword(payload request.AuthResetPasswordJSON) errors.Error // verify token and so change pwd
 
 	IAbstractService
 }
@@ -67,7 +67,7 @@ type IAuthMessagingService interface {
 	SetAuthController(controller IAuthController)
 
 	SendVerifyEmail(payload request.AuthRegisterMessagingPayload) (bool, errors.Error)
-	SendResetPasswordEmail(email string) (bool, errors.Error)
+	SendResetPasswordEmail(payload request.AuthResetPasswordEmailMessagingPayload) (bool, errors.Error)
 
 	IAbstractMessagingService
 }

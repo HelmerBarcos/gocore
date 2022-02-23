@@ -220,14 +220,91 @@ func (service *AuthService) RefreshAccessToken(refreshToken string) (*request.Au
 // TODO -> the user can reset a pwd by clicking a btn. He/she recive an email with a comfirmation link
 // on that link he could create another password
 // -> send email for restet
-func (service *AuthService) ResetUserPassword(email string) errors.Error {
+func (service *AuthService) SendResetPasswordEmail(email string) errors.Error {
+	var user *models.User
 	var someErr errors.Error
-	return someErr.SetNilError()
+	controller := service.GetAuthController()
+
+	if controller.HasAuthRepository() {
+
+		if controller.HasAuthMessagingService() {
+
+			user, someErr = controller.GetAuthRepository().FindUser(email)
+			if !someErr.IsNilError() {
+				return someErr
+			}
+
+			verificationLink := service.newResetPasswordLink(user.GetEmail())
+			mesagingPayload := *factory.NewResetPasswordMessagingPayload(user, verificationLink)
+			_, someErr = controller.GetAuthMessagingService().SendResetPasswordEmail(mesagingPayload)
+
+			return someErr.SetNilError()
+		} else {
+			logger.SLogInfof(service.GetName(), "No messaging service provided")
+			someErr.SetInternalServerError()
+		}
+
+	} else {
+		someErr.SetNoAuthRepoError()
+		logger.SLogInfof(service.GetName(), "No auth repository provided")
+	}
+
+	return someErr
 }
 
 // verify token and so change pwd
-func (service *AuthService) ChangeUserPassword(payload request.AuthResetPasswordJSON) errors.Error {
+func (service *AuthService) ResetPassword(payload request.AuthResetPasswordJSON) errors.Error {
 	var someErr errors.Error
+	var user *models.User
+	controller := service.GetAuthController()
+
+	// is the token is not valid resend other email with another token
+
+	_, claims, err := helpers.DecodeJWT(payload.VerificationToken, false)
+	user, someErr = controller.GetAuthRepository().FindUser(claims.Email)
+
+	if !someErr.IsNilError() {
+		return someErr
+	}
+
+	if err != nil {
+		v, _ := err.(*jwt.ValidationError)
+		if v.Errors == jwt.ValidationErrorExpired {
+			someErr.SetJWTExpiredError()
+			return someErr
+		}
+
+		if err != nil {
+			someErr.SetUnauthorized(err)
+		} else {
+			someErr.SetBadRequest(fmt.Errorf("the %s is not valid", constants.VerificationTokenParam))
+		}
+
+		return someErr
+	}
+
+	if !user.IsVerified() || !helpers.ComparePasswords(user.Password, payload.OldPassword) {
+		someErr.SetUnauthorized()
+		return someErr
+	}
+
+	// store new password
+
+	updatedUser, someErr := factory.NewUserWithPassword(payload.NewPassword)
+	if !someErr.IsNilError() {
+		return someErr
+	}
+
+	updateData, someErr := helpers.FlatObject(updatedUser)
+	if !someErr.IsNilError() {
+		return someErr
+	}
+
+	_, someErr = controller.GetAuthRepository().UpdateUser(user.GetEmail(), updateData)
+	if !someErr.IsNilError() {
+		return someErr
+	}
+
 	return someErr.SetNilError()
 }
 
@@ -238,6 +315,18 @@ func (service *AuthService) newVerificationLink(email string) string {
 	verifyPath := controller.GetVerifyAccountPath()
 	baseURL := helpers.NewAppURL().FrontendURL + controller.GetApiRoot()
 	verificationLink := fmt.Sprintf("%s%s?%s=%s", baseURL, verifyPath, constants.VerificationTokenParam, jwt)
+	return verificationLink
+}
+
+func (service *AuthService) newResetPasswordLink(email string) string {
+	controller := service.GetAuthController()
+	jwt, _ := helpers.NewNonAuthJWT(email)
+
+	path := controller.GetResetPasswordPath()
+	baseURL := helpers.NewAppURL().FrontendURL + controller.GetApiRoot()
+	verificationStr := constants.VerificationTokenParam + "=" + jwt
+	emailStr := constants.EmailParam + "=" + email
+	verificationLink := fmt.Sprintf("%s%s?%s&%s", baseURL, path, verificationStr, emailStr)
 	return verificationLink
 }
 

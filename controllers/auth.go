@@ -199,6 +199,7 @@ func (controller *AuthController) ResetPassword(ctx *gin.Context) {
 
 	var someErr errors.Error
 	var queryReq request.AuthResetPasswordQuery
+	var jsonReq request.AuthResetPasswordJSON
 
 	if err := ctx.ShouldBindQuery(&queryReq); err != nil {
 		someErr = errors.NewBindingTypeError(err)
@@ -207,10 +208,22 @@ func (controller *AuthController) ResetPassword(ctx *gin.Context) {
 	}
 
 	if queryReq.VerificationToken != "" {
-		// Change the password
-		ctx.JSON(http.StatusOK, gin.H{"path": "change pwd", "number": 3})
+		if err := ctx.ShouldBindJSON(&jsonReq); err != nil {
+			someErr = errors.NewBindingTypeError(err)
+			ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+			return
+		}
+		// change the user pwd
+		someErr = controller.GetAuthService().ResetPassword(jsonReq)
 	} else {
-		ctx.JSON(http.StatusOK, gin.H{"path": "send email", "number": 3})
-		// send an email with verfication_token
+		// send an email for chnaging the user pwd
+		someErr = controller.GetAuthService().SendResetPasswordEmail(queryReq.Email)
 	}
+
+	if someErr.IsNilError() {
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"status": "ok"})
 }
