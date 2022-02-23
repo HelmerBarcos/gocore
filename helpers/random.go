@@ -12,7 +12,7 @@ func GetBaseServerPath() string {
 	protocol := fmt.Sprintf("https://%s", system.GetSystemConfigs().GetDomain())
 
 	if system.GetSystemConfigs().IsDebugMode() {
-		protocol = fmt.Sprintf("http://%s:%s", string(GetOutboundIP()), system.GetSystemConfigs().GetPort())
+		protocol = fmt.Sprintf("http://%s:%s", GetOutboundIP(), system.GetSystemConfigs().GetPort())
 	}
 
 	return protocol

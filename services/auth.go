@@ -2,7 +2,6 @@ package services
 
 import (
 	"fmt"
-	"os"
 	"strings"
 
 	"gitlab.com/barcos.co/gocore/constants"
@@ -16,10 +15,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 )
-
-const prefix = "Auth Service"
-
-var domain = os.Getenv(constants.DOMAIN_ENV)
 
 type AuthService struct {
 	models.AstractService
@@ -70,7 +65,7 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 		if controller.HasAuthMessagingService() {
 			_, someErr = controller.GetAuthMessagingService().SendVerifyEmail(mesagingPayload)
 		} else {
-			logger.SLogInfof(prefix, "No messaging service provided")
+			logger.SLogInfof(service.GetName(), "No messaging service provided")
 			someErr.SetInternalServerError()
 		}
 
@@ -83,7 +78,7 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 
 	} else {
 		someErr.SetNoAuthRepoError()
-		logger.SLogInfof(prefix, "No auth repository provided")
+		logger.SLogInfof(service.GetName(), "No auth repository provided")
 	}
 
 	return user, someErr

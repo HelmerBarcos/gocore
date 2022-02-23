@@ -98,7 +98,7 @@ func (controller *AuthController) Login(ctx *gin.Context) {
 		return
 	}
 
-	jsonRes, someErr = controller.authService.AuthenticateUser(email, password)
+	jsonRes, someErr = controller.GetAuthService().AuthenticateUser(email, password)
 	if !someErr.IsNilError() {
 		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
 		return
@@ -126,7 +126,7 @@ func (controller *AuthController) Register(ctx *gin.Context) {
 	// if err == nil || len(lans) > 0 {
 	// 	currentLocale = lans[0]
 	// }
-	user, someErr = controller.authService.RegisterUserByEmail(jsonReq)
+	user, someErr = controller.GetAuthService().RegisterUserByEmail(jsonReq)
 	if !someErr.IsNilError() {
 		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
 		return
