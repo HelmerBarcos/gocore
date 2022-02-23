@@ -8,7 +8,7 @@ type NanoID = string
 
 type VerifiedDocument struct {
 	VerifiedAt *time.Time `bson:"verified_at,omitempty" json:"verified_at,omitempty"`
-	Verified   bool       `bson:"verified" json:"verified"`
+	Verified   bool       `bson:"verified,omitempty" json:"verified"`
 }
 
 // func (d *BaseDocument) Reset() {

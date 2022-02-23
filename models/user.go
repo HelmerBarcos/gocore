@@ -9,7 +9,7 @@ import (
 
 type User struct {
 	base.Document       `bson:",inline"`
-	Email               base.Email           `bson:"email" json:"email"`
+	Email               base.Email           `bson:"email,omitempty" json:"email"`
 	FirstName           string               `bson:"first_name,omitempty" json:"first_name,omitempty"`
 	LastName            string               `bson:"last_name,omitempty" json:"last_name,omitempty"`
 	Password            string               `bson:"password,omitempty" json:"password,omitempty"`
