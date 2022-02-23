@@ -40,34 +40,35 @@ func (service *AuthService) SetAuthController(authController interfaces.IAuthCon
 	service.authController = authController
 }
 
-func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload) (*models.User, *errors.Error) {
+func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload) (*models.User, errors.Error) {
 
+	var userId string
 	var user *models.User
-	var someErr *errors.Error
+	var someErr errors.Error
 	controller := service.GetAuthController()
 
 	if controller.HasAuthRepository() {
 
-		user, someErr := factory.NewUser(payload)
+		user, someErr = factory.NewUser(payload)
 		if !someErr.IsNilError() {
 			return nil, someErr
 		}
 
-		jwt, _ := helpers.GenerateNonAuthJWT(payload.Email)
+		jwt, _ := helpers.NewNonAuthJWT(user.GetEmail())
 
 		basePath := helpers.GetBaseServerPath()
 		verifyPath := controller.GetVerifyAccountPath()
 		verificationLink := fmt.Sprintf("%s%s?%s=%s", basePath, verifyPath, constants.VerificationTokenParam, jwt)
 
-		payload := factory.NewRegisterMessagingPayload(user, verificationLink)
+		mesagingPayload := *factory.NewRegisterMessagingPayload(user, verificationLink)
 
-		userId, someErr := controller.GetAuthRepository().AddUser(user)
+		userId, someErr = controller.GetAuthRepository().AddUser(user)
 		if !someErr.IsNilError() {
 			return nil, someErr
 		}
 
 		if controller.HasAuthMessagingService() {
-			_, *someErr = controller.GetAuthMessagingService().SendVerifyEmail(*payload)
+			_, someErr = controller.GetAuthMessagingService().SendVerifyEmail(mesagingPayload)
 		} else {
 			logger.SLogInfof(prefix, "No messaging service provided")
 			someErr.SetInternalServerError()
@@ -88,23 +89,27 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 	return user, someErr
 }
 
-func (service *AuthService) VerifyUserEmail(payload json.AuthVerficationPayload) *errors.Error {
+func (service *AuthService) VerifyUserEmail(payload json.AuthVerficationPayload) errors.Error {
 	var someErr errors.Error
 	return someErr.SetNilError()
 }
 
-func (service *AuthService) AuthenticateUser(email string, password string) (*json.AuthToken, *errors.Error) {
+func (service *AuthService) AuthenticateUser(email string, password string) (*json.AuthToken, errors.Error) {
+
+	var err error
 	var someErr errors.Error
 
-	var resPayload json.AuthToken = json.AuthToken{}
-	someErr.SetUnauthorized()
-	// withPassword, withToken := false, true
+	var expiresIn float64
+	var user *models.User
+	var accessToken, refreshToken string
 
 	controller := service.GetAuthController()
 
-	user, err := controller.GetAuthRepository().FindUser(email)
-	if !err.IsNilError() {
-		return &resPayload, err
+	someErr.SetUnauthorized()
+
+	user, someErr = controller.GetAuthRepository().FindUser(email)
+	if !someErr.IsNilError() {
+		return nil, someErr
 	}
 
 	// if user != nil && !user.IsVerified() {
@@ -114,7 +119,7 @@ func (service *AuthService) AuthenticateUser(email string, password string) (*js
 	// }
 
 	if !helpers.ComparePasswords(user.Password, password) {
-		return &resPayload, &someErr
+		return nil, someErr
 	}
 
 	// if !withPassword {
@@ -126,31 +131,31 @@ func (service *AuthService) AuthenticateUser(email string, password string) (*js
 	// 	return resPayload, user, someErr
 	// }
 
-	accessToken, expiresIn, err2 := helpers.
-		GenerateAccessJWT(user.ID, user.Email.Email, user.FirstName, user.LastName, nil)
-	refreshToken, err3 := helpers.GenerateRefreshJWT(user.ID, user.Email.Email)
-	if err2 != nil || err3 != nil {
+	accessToken, expiresIn, err = helpers.NewAccessJWT(factory.NewJWTClaims(user))
+	if err != nil {
 		someErr.SetInternalServerError()
-		return &resPayload, &someErr
+		return nil, someErr
 	}
 
-	someErr.SetNilError()
-	resPayload.AccessToken = accessToken
-	resPayload.ExpiresIn = expiresIn
-	resPayload.RefreshToken = refreshToken
-	return &resPayload, &someErr
+	refreshToken, err = helpers.NewRefreshJWT(user.GetID(), user.GetEmail())
+	if err != nil {
+		someErr.SetInternalServerError()
+		return nil, someErr
+	}
+
+	return factory.NewAuthToken(accessToken, expiresIn, refreshToken), someErr.SetNilError()
 }
 
 // TODO -> the user can reset a pwd by clicking a btn. He/she recive an email with a comfirmation link
 // on that link he could create another password
 // -> send email for restet
-func (service *AuthService) ResetUserPassword(email string) *errors.Error {
+func (service *AuthService) ResetUserPassword(email string) errors.Error {
 	var someErr errors.Error
 	return someErr.SetNilError()
 }
 
 // verify token and so change pwd
-func (service *AuthService) ChangeUserPassword(payload json.AuthChangeUserPasswordPayload) *errors.Error {
+func (service *AuthService) ChangeUserPassword(payload json.AuthChangeUserPasswordPayload) errors.Error {
 	var someErr errors.Error
 	return someErr.SetNilError()
 }

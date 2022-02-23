@@ -17,3 +17,11 @@ type User struct {
 	State               constants.UserState  `bson:"state,omitempty" json:"state,omitempty"`
 	Gender              constants.UserGender `bson:"gender,omitempty" json:"gender,omitempty"`
 }
+
+func (user *User) GetID() string {
+	return user.ID
+}
+
+func (user *User) GetEmail() string {
+	return user.Email.GetEmail()
+}

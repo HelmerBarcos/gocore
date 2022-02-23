@@ -4,20 +4,21 @@ import (
 	"os"
 	"time"
 
-	"github.com/dgrijalva/jwt-go"
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v4"
 	"gitlab.com/barcos.co/gocore/constants"
+	"gitlab.com/barcos.co/gocore/system"
 )
 
 type SigningMethodType = *jwt.SigningMethodHMAC
 
 // JWTClaims Claims defines jwt claims
 type JWTClaims struct {
-	Email     string   `json:"email,omitempty"`
-	FirstName string   `json:"first_name,omitempty"`
-	LastName  string   `json:"last_name,omitempty"`
-	Scopes    []string `json:"scopes,omitempty"`
-	jwt.StandardClaims
+	jwt.RegisteredClaims `bson:",inline"`
+	Email                string   `json:"email,omitempty"`
+	FirstName            string   `json:"first_name,omitempty"`
+	LastName             string   `json:"last_name,omitempty"`
+	Scopes               []string `json:"scopes,omitempty"`
 }
 
 const RefreshTokenDuration = 7 * 24 * time.Hour
@@ -29,31 +30,19 @@ const DefaultRefreshTokenRemainingTime = 24 * time.Hour
 var AuthJWTSecretBytes = []byte(os.Getenv(constants.AUTH_JWT_SECRET_ENV))
 var SigningMethod SigningMethodType = jwt.SigningMethodHS256
 
-// GenerateJWT handles generation of a jwt code
+// NewAccessJWT handles generation of a jwt code
 // duration default -> 5 Minutes
-func GenerateAccessJWT(userID string, email string,
-	firstName string, lastName string, scopes []string, duration ...time.Duration) (string, int, error) {
-	claims := &JWTClaims{
-		StandardClaims: getStandardClaims(userID, duration...),
-		Email:          email,
-		FirstName:      firstName,
-		LastName:       lastName,
-	}
-
-	if len(scopes) > 0 {
-		claims.Scopes = scopes
-	}
-
+func NewAccessJWT(claims JWTClaims) (string, float64, error) {
 	token := jwt.NewWithClaims(SigningMethod, claims)
 	tokenString, err := token.SignedString(AuthJWTSecretBytes)
-	return tokenString, int(claims.ExpiresAt - claims.IssuedAt), err
+	return tokenString, claims.ExpiresAt.Sub(claims.IssuedAt.Time).Seconds(), err
 }
 
-// GenerateRefreshJWT generates a refresh token
-func GenerateRefreshJWT(userID string, email string) (string, error) {
+// NewRefreshJWT generates a refresh token
+func NewRefreshJWT(userID string, email string) (string, error) {
 	claims := &JWTClaims{
-		StandardClaims: getStandardClaims(userID, RefreshTokenDuration),
-		Email:          email,
+		RegisteredClaims: GetStandardClaims(userID, RefreshTokenDuration),
+		Email:            email,
 	}
 
 	token := jwt.NewWithClaims(SigningMethod, claims)
@@ -61,7 +50,8 @@ func GenerateRefreshJWT(userID string, email string) (string, error) {
 	return tokenString, err
 }
 
-func GenerateNonAuthJWT(email string) (string, error) {
+// NewNonAuthJWT
+func NewNonAuthJWT(email string) (string, error) {
 	// Define token expiration time
 	expirationTime := time.Now().Add(NonAuthTokenDefaultDuration)
 	// expirationTime := time.Now().Add(5 * time.Second)
@@ -69,8 +59,8 @@ func GenerateNonAuthJWT(email string) (string, error) {
 	// Define the payload and exp time
 	claims := &JWTClaims{
 		Email: email,
-		StandardClaims: jwt.StandardClaims{
-			ExpiresAt: expirationTime.Unix(),
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(expirationTime),
 		},
 	}
 
@@ -109,9 +99,14 @@ func customKeyFunc(token *jwt.Token) (interface{}, error) {
 	return AuthJWTSecretBytes, nil
 }
 
-func getStandardClaims(userID string, duration ...time.Duration) jwt.StandardClaims {
+func GetStandardClaims(userID string, duration ...time.Duration) jwt.RegisteredClaims {
 	jwtDuration := AccessTokenDefaultDuration
-	issuedAt := time.Now()
+	now := time.Now()
+
+	issuer := system.GetSystemConfigs().GetAppName()
+	if issuer == "" {
+		issuer = "barcos.co"
+	}
 
 	if gin.IsDebugging() {
 		jwtDuration = AccessTokenDefaultDurationDEBUGMode
@@ -121,11 +116,10 @@ func getStandardClaims(userID string, duration ...time.Duration) jwt.StandardCla
 		jwtDuration = duration[0]
 	}
 
-	return jwt.StandardClaims{
-		Subject: userID,
-		/// TODO
-		Issuer:    "barcos.co", //system.GetSystemConfigs().GetAppName(), // "", //system.GetAppName(),
-		IssuedAt:  issuedAt.Unix(),
-		ExpiresAt: issuedAt.Add(jwtDuration).Unix(),
+	return jwt.RegisteredClaims{
+		Subject:   userID,
+		Issuer:    issuer,
+		IssuedAt:  jwt.NewNumericDate(now),
+		ExpiresAt: jwt.NewNumericDate(now.Add(jwtDuration)),
 	}
 }

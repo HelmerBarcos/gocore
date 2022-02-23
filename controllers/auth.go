@@ -7,6 +7,7 @@ import (
 	"gitlab.com/barcos.co/gocore/errors"
 	"gitlab.com/barcos.co/gocore/factory"
 	"gitlab.com/barcos.co/gocore/interfaces"
+	"gitlab.com/barcos.co/gocore/models"
 	"gitlab.com/barcos.co/gocore/models/json"
 )
 
@@ -87,18 +88,19 @@ func (controller *AuthController) GetVerifyAccountPath() string {
 
 func (controller *AuthController) Login(ctx *gin.Context) {
 
-	var err *errors.Error
+	var someErr errors.Error
+	var jsonRes *json.AuthToken
 	email, password, ok := ctx.Request.BasicAuth()
-	err.SetUnauthorized()
+	someErr.SetUnauthorized()
 
 	if !ok || email == "" || password == "" {
-		ctx.JSON(err.HttpErrorCode, err.JSON())
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
 		return
 	}
 
-	jsonRes, err := controller.authService.AuthenticateUser(email, password)
-	if !err.IsNilError() {
-		ctx.JSON(err.HttpErrorCode, err.JSON())
+	jsonRes, someErr = controller.authService.AuthenticateUser(email, password)
+	if !someErr.IsNilError() {
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
 		return
 	}
 
@@ -109,12 +111,13 @@ func (controller *AuthController) Login(ctx *gin.Context) {
 }
 
 func (controller *AuthController) Register(ctx *gin.Context) {
-	var someErr *errors.Error
+	var someErr errors.Error
+	var user *models.User
 	var jsonReq json.AuthRegisterPayload
 
 	if err := ctx.ShouldBindJSON(&jsonReq); err != nil {
-		err := errors.NewBindingTypeError(err)
-		ctx.JSON(err.HttpErrorCode, err.JSON())
+		someErr = errors.NewBindingTypeError(err)
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
 		return
 	}
 
@@ -123,7 +126,7 @@ func (controller *AuthController) Register(ctx *gin.Context) {
 	// if err == nil || len(lans) > 0 {
 	// 	currentLocale = lans[0]
 	// }
-	user, someErr := controller.authService.RegisterUserByEmail(jsonReq)
+	user, someErr = controller.authService.RegisterUserByEmail(jsonReq)
 	if !someErr.IsNilError() {
 		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
 		return

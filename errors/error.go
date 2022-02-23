@@ -53,11 +53,11 @@ func (e *Error) JSON() map[string]interface{} {
 }
 
 // SetNilError function for nil error on Error
-func (e *Error) SetNilError() *Error {
+func (e *Error) SetNilError() Error {
 	e.ErrorCode = NullErr
 	e.HttpErrorCode = 0
 	e.PrimitiveErr = nil
-	return e
+	return *e
 }
 
 // IsNilError function to comprove nil error on Error

@@ -31,7 +31,7 @@ func NewHashedPasswordFromStringWithCost(password string, cost int) (string, err
 		someErr.SetInternalServerError(err)
 		return "", someErr
 	}
-	return string(hash), *someErr.SetNilError()
+	return string(hash), someErr.SetNilError()
 }
 
 // NewHashedPasswordFromString returns a hashed password string from a given password

@@ -1,6 +1,7 @@
 package factory
 
 import (
+	"gitlab.com/barcos.co/gocore/helpers"
 	"gitlab.com/barcos.co/gocore/models"
 	"gitlab.com/barcos.co/gocore/models/json"
 	"golang.org/x/text/language"
@@ -20,4 +21,24 @@ func NewRegisterMessagingPayload(user *models.User, verificationLink string) *js
 		VerificationLink: verificationLink,
 		Gender:           user.Gender,
 	}
+}
+
+func NewAuthToken(accessToken string, expiresIn int, refreshToken string) *json.AuthToken {
+	return &json.AuthToken{
+		AccessToken:  accessToken,
+		ExpiresIn:    expiresIn,
+		RefreshToken: refreshToken,
+	}
+}
+
+func NewJWTClaims(user *models.User, scopes ...string) helpers.JWTClaims {
+	claims := helpers.JWTClaims{
+		StandardClaims: helpers.GetStandardClaims(user.GetID()),
+		Email:          user.GetEmail(),
+		FirstName:      user.FirstName,
+		LastName:       user.LastName,
+	}
+
+	claims.Scopes = append(claims.Scopes, scopes...)
+	return claims
 }
