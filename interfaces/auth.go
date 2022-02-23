@@ -16,13 +16,13 @@ type IAuthController interface {
 	HasAuthMessagingService() bool
 	GetAuthMessagingService() IAuthMessagingService
 
-	SetLoginPath(loginPath string)
+	SetLoginPath(loginPath string) IAuthController
 	GetLoginPath() string
 
-	SetRegistrationPath(registrationPath string)
+	SetRegistrationPath(registrationPath string) IAuthController
 	GetRegistrationPath() string
 
-	SetVerifyAccountPath(verifyAccountPath string)
+	SetVerifyAccountPath(verifyAccountPath string) IAuthController
 	GetVerifyAccountPath() string
 }
 

@@ -26,8 +26,9 @@ func NewServer() *Server {
 	return &s
 }
 
-func (s *Server) SetRoot(root string) {
+func (s *Server) SetRoot(root string) *Server {
 	s.root = root
+	return s
 }
 
 func (s *Server) GetRoot() string {
