@@ -5,14 +5,14 @@ import (
 	"log"
 	"net"
 
-	"gitlab.com/barcos.co/gocore"
+	"gitlab.com/barcos.co/gocore/system"
 )
 
 func GetBaseServerPath() string {
-	protocol := fmt.Sprintf("https://%s", gocore.GetSystemConfigs().GetDomain())
+	protocol := fmt.Sprintf("https://%s", system.GetSystemConfigs().GetDomain())
 
-	if gocore.GetSystemConfigs().IsDebugMode() {
-		protocol = fmt.Sprintf("http://%s:%s", string(GetOutboundIP()), gocore.GetSystemConfigs().GetPort())
+	if system.GetSystemConfigs().IsDebugMode() {
+		protocol = fmt.Sprintf("http://%s:%s", string(GetOutboundIP()), system.GetSystemConfigs().GetPort())
 	}
 
 	return protocol
