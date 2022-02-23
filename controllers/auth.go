@@ -16,6 +16,7 @@ type AuthController struct {
 	authService          interfaces.IAuthService
 	authMessagingService interfaces.IAuthMessagingService
 
+	apiRoot           string
 	loginPath         string
 	registrationPath  string
 	verifyAccountPath string
@@ -84,6 +85,14 @@ func (controller *AuthController) SetVerifyAccountPath(verifyAccountPath string)
 
 func (controller *AuthController) GetVerifyAccountPath() string {
 	return controller.verifyAccountPath
+}
+
+func (controller *AuthController) SetApiRoot(apiRoot string) {
+	controller.apiRoot = apiRoot
+}
+
+func (controller *AuthController) GetApiRoot() string {
+	return controller.apiRoot
 }
 
 func (controller *AuthController) Login(ctx *gin.Context) {

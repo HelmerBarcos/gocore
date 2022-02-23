@@ -53,7 +53,8 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 
 		basePath := helpers.GetBaseServerPath()
 		verifyPath := controller.GetVerifyAccountPath()
-		verificationLink := fmt.Sprintf("%s%s?%s=%s", basePath, verifyPath, constants.VerificationTokenParam, jwt)
+		root := controller.GetApiRoot()
+		verificationLink := fmt.Sprintf("%s%s%s?%s=%s", basePath, root, verifyPath, constants.VerificationTokenParam, jwt)
 
 		mesagingPayload := *factory.NewRegisterMessagingPayload(user, verificationLink)
 

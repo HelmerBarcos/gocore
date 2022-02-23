@@ -16,7 +16,7 @@ type Server struct {
 	port         int
 	ginEngine    *gin.Engine
 	systemConfig system.SystemConfig
-	root         string
+	apiRoot      string
 }
 
 func NewServer() *Server {
@@ -26,13 +26,13 @@ func NewServer() *Server {
 	return &s
 }
 
-func (s *Server) SetRoot(root string) *Server {
-	s.root = root
+func (s *Server) SetApiRoot(apiRoot string) *Server {
+	s.apiRoot = apiRoot
 	return s
 }
 
-func (s *Server) GetRoot() string {
-	return s.root
+func (s *Server) GetApiRoot() string {
+	return s.apiRoot
 }
 
 func (s *Server) GetPort() int {
@@ -79,7 +79,7 @@ func (s *Server) Start() {
 
 func (s *Server) AddRouter(r *Router) *Server {
 
-	uri := fmt.Sprintf("%s%s", s.GetRoot(), r.path)
+	uri := fmt.Sprintf("%s%s", s.GetApiRoot(), r.path)
 
 	var handlers []gin.HandlerFunc
 

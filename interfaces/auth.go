@@ -24,6 +24,9 @@ type IAuthController interface {
 
 	SetVerifyAccountPath(verifyAccountPath string)
 	GetVerifyAccountPath() string
+
+	SetApiRoot(apiRoot string)
+	GetApiRoot() string
 }
 
 type IAuthRepository interface {
