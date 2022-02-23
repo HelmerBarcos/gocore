@@ -3,7 +3,7 @@ package interfaces
 import (
 	"gitlab.com/barcos.co/gocore/errors"
 	"gitlab.com/barcos.co/gocore/models"
-	"gitlab.com/barcos.co/gocore/models/json"
+	"gitlab.com/barcos.co/gocore/models/request"
 )
 
 type IAuthController interface {
@@ -48,16 +48,16 @@ type IAuthService interface {
 	GetAuthController() IAuthController
 	SetAuthController(controller IAuthController)
 
-	RegisterUserByEmail(payload json.AuthRegisterPayload) (*models.User, errors.Error)
-	VerifyUserEmail(payload json.AuthVerficationPayload) errors.Error
+	RegisterUserByEmail(payload request.AuthRegisterPayload) (*models.User, errors.Error)
+	VerifyUserEmail(payload request.AuthVerficationPayload) errors.Error
 
-	AuthenticateUser(email string, password string) (*json.AuthToken, errors.Error)
-	RefreshAccessToken(refreshToken string) (*json.AuthToken, errors.Error)
+	AuthenticateUser(email string, password string) (*request.AuthToken, errors.Error)
+	RefreshAccessToken(refreshToken string) (*request.AuthToken, errors.Error)
 
 	// TODO -> the user can reset a pwd by clicking a btn. He/she recive an email with a comfirmation link
 	// on that link he could create another password
-	ResetUserPassword(email string) errors.Error                                // -> send email for restet
-	ChangeUserPassword(payload json.AuthChangeUserPasswordPayload) errors.Error // verify token and so change pwd
+	ResetUserPassword(email string) errors.Error                           // -> send email for restet
+	ChangeUserPassword(payload request.AuthResetPasswordJSON) errors.Error // verify token and so change pwd
 
 	IAbstractService
 }
@@ -66,7 +66,7 @@ type IAuthMessagingService interface {
 	GetAuthController() IAuthController
 	SetAuthController(controller IAuthController)
 
-	SendVerifyEmail(payload json.AuthRegisterMessagingPayload) (bool, errors.Error)
+	SendVerifyEmail(payload request.AuthRegisterMessagingPayload) (bool, errors.Error)
 	SendResetPasswordEmail(email string) (bool, errors.Error)
 
 	IAbstractMessagingService

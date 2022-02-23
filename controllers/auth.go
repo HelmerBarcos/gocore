@@ -10,7 +10,7 @@ import (
 	"gitlab.com/barcos.co/gocore/helpers"
 	"gitlab.com/barcos.co/gocore/interfaces"
 	"gitlab.com/barcos.co/gocore/models"
-	"gitlab.com/barcos.co/gocore/models/json"
+	"gitlab.com/barcos.co/gocore/models/request"
 )
 
 type AuthController struct {
@@ -109,8 +109,8 @@ func (controller *AuthController) GetApiRoot() string {
 func (controller *AuthController) Token(ctx *gin.Context) {
 
 	var someErr errors.Error
-	var jsonRes *json.AuthToken
-	var queryReq *json.AuthTokenRequestPayload
+	var jsonRes *request.AuthToken
+	var queryReq *request.AuthTokenRequestPayload
 
 	if err := ctx.ShouldBindQuery(&queryReq); err != nil {
 		someErr = errors.NewBindingTypeError(err)
@@ -154,7 +154,7 @@ func (controller *AuthController) Token(ctx *gin.Context) {
 func (controller *AuthController) Register(ctx *gin.Context) {
 	var someErr errors.Error
 	var user *models.User
-	var jsonReq json.AuthRegisterPayload
+	var jsonReq request.AuthRegisterPayload
 
 	if err := ctx.ShouldBindJSON(&jsonReq); err != nil {
 		someErr = errors.NewBindingTypeError(err)
@@ -178,7 +178,7 @@ func (controller *AuthController) Register(ctx *gin.Context) {
 
 func (controller *AuthController) VerifyAccount(ctx *gin.Context) {
 	var someErr errors.Error
-	var queryReq json.AuthVerficationPayload
+	var queryReq request.AuthVerficationPayload
 
 	if err := ctx.ShouldBindQuery(&queryReq); err != nil {
 		someErr = errors.NewBindingTypeError(err)
@@ -196,6 +196,21 @@ func (controller *AuthController) VerifyAccount(ctx *gin.Context) {
 }
 
 func (controller *AuthController) ResetPassword(ctx *gin.Context) {
-	// TDOD
-	ctx.JSON(http.StatusOK, gin.H{"path": ctx.FullPath(), "number": 3})
+
+	var someErr errors.Error
+	var queryReq request.AuthResetPasswordQuery
+
+	if err := ctx.ShouldBindQuery(&queryReq); err != nil {
+		someErr = errors.NewBindingTypeError(err)
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	if queryReq.VerificationToken != "" {
+		// Change the password
+		ctx.JSON(http.StatusOK, gin.H{"path": "change pwd", "number": 3})
+	} else {
+		ctx.JSON(http.StatusOK, gin.H{"path": "send email", "number": 3})
+		// send an email with verfication_token
+	}
 }

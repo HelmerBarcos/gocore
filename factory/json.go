@@ -4,16 +4,16 @@ import (
 	"gitlab.com/barcos.co/gocore/constants"
 	"gitlab.com/barcos.co/gocore/helpers"
 	"gitlab.com/barcos.co/gocore/models"
-	"gitlab.com/barcos.co/gocore/models/json"
+	"gitlab.com/barcos.co/gocore/models/request"
 	"golang.org/x/text/language"
 )
 
-func NewRegisterResponse(user *models.User) *json.AuthRegisterResult {
-	return &json.AuthRegisterResult{UserId: user.ID}
+func NewRegisterResponse(user *models.User) *request.AuthRegisterResult {
+	return &request.AuthRegisterResult{UserId: user.ID}
 }
 
-func NewRegisterMessagingPayload(user *models.User, verificationLink string) *json.AuthRegisterMessagingPayload {
-	return &json.AuthRegisterMessagingPayload{
+func NewRegisterMessagingPayload(user *models.User, verificationLink string) *request.AuthRegisterMessagingPayload {
+	return &request.AuthRegisterMessagingPayload{
 		FirstName: user.FirstName,
 		LastName:  user.LastName,
 		Email:     user.Email.Email,
@@ -24,8 +24,8 @@ func NewRegisterMessagingPayload(user *models.User, verificationLink string) *js
 	}
 }
 
-func NewAuthToken(accessToken string, expiresIn float64, refreshToken string) *json.AuthToken {
-	return &json.AuthToken{
+func NewAuthToken(accessToken string, expiresIn float64, refreshToken string) *request.AuthToken {
+	return &request.AuthToken{
 		AccessToken:  accessToken,
 		ExpiresIn:    expiresIn,
 		RefreshToken: refreshToken,

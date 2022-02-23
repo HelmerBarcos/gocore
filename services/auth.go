@@ -11,7 +11,7 @@ import (
 	"gitlab.com/barcos.co/gocore/interfaces"
 	"gitlab.com/barcos.co/gocore/logger"
 	"gitlab.com/barcos.co/gocore/models"
-	"gitlab.com/barcos.co/gocore/models/json"
+	"gitlab.com/barcos.co/gocore/models/request"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt"
@@ -36,7 +36,7 @@ func (service *AuthService) SetAuthController(authController interfaces.IAuthCon
 	service.authController = authController
 }
 
-func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload) (*models.User, errors.Error) {
+func (service *AuthService) RegisterUserByEmail(payload request.AuthRegisterPayload) (*models.User, errors.Error) {
 
 	var userId string
 	var user *models.User
@@ -79,7 +79,7 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 	return user, someErr
 }
 
-func (service *AuthService) VerifyUserEmail(payload json.AuthVerficationPayload) errors.Error {
+func (service *AuthService) VerifyUserEmail(payload request.AuthVerficationPayload) errors.Error {
 	var someErr errors.Error
 	var user *models.User
 	controller := service.GetAuthController()
@@ -143,7 +143,7 @@ func (service *AuthService) VerifyUserEmail(payload json.AuthVerficationPayload)
 	return someErr.SetNilError()
 }
 
-func (service *AuthService) AuthenticateUser(email string, password string) (*json.AuthToken, errors.Error) {
+func (service *AuthService) AuthenticateUser(email string, password string) (*request.AuthToken, errors.Error) {
 
 	var err error
 	var someErr errors.Error
@@ -185,10 +185,10 @@ func (service *AuthService) AuthenticateUser(email string, password string) (*js
 	return factory.NewAuthToken(accessToken, expiresIn, refreshToken), someErr.SetNilError()
 }
 
-func (service *AuthService) RefreshAccessToken(refreshToken string) (*json.AuthToken, errors.Error) {
+func (service *AuthService) RefreshAccessToken(refreshToken string) (*request.AuthToken, errors.Error) {
 	var user *models.User
 	var someErr errors.Error
-	var authToken *json.AuthToken
+	var authToken *request.AuthToken
 
 	_, refreshClaims, err := helpers.DecodeJWT(refreshToken, false)
 	if err != nil {
@@ -226,7 +226,7 @@ func (service *AuthService) ResetUserPassword(email string) errors.Error {
 }
 
 // verify token and so change pwd
-func (service *AuthService) ChangeUserPassword(payload json.AuthChangeUserPasswordPayload) errors.Error {
+func (service *AuthService) ChangeUserPassword(payload request.AuthResetPasswordJSON) errors.Error {
 	var someErr errors.Error
 	return someErr.SetNilError()
 }

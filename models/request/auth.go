@@ -1,4 +1,4 @@
-package json
+package request
 
 import (
 	"gitlab.com/barcos.co/gocore/constants"
@@ -36,7 +36,7 @@ type AuthRegisterMessagingPayload struct {
 
 type AuthTokenRequestPayload struct {
 	GrantType    string `json:"grant_type" form:"grant_type" binding:"required"`
-	RefreshToken string `json:"refresh_token" form:"refresh_token" binding:"required"`
+	RefreshToken string `json:"refresh_token" form:"refresh_token"`
 }
 
 type AuthToken struct {
@@ -46,7 +46,11 @@ type AuthToken struct {
 	TokenType    string  `json:"token_type" binding:"required"`
 }
 
-type AuthChangeUserPasswordPayload struct {
+type AuthResetPasswordQuery struct {
+	VerificationToken string `form:"verification_token"`
+}
+
+type AuthResetPasswordJSON struct {
 	OldPassword       string `json:"old_password" binding:"required"`
 	NewPassword       string `json:"new_password" binding:"required"`
 	VerificationToken string `json:"verification_token" binding:"required"`
