@@ -40,6 +40,12 @@ const (
 
 	APIKeyHeader      = "X-API-Key"
 	ContentTypeHeader = "Content-Type"
+	BearerTokenType   = "Bearer"
+)
+
+const (
+	RefreshTokenGrantType = "refresh_token"
+	PasswordGrantType     = "password"
 )
 
 const (

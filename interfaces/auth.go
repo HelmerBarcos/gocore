@@ -16,14 +16,17 @@ type IAuthController interface {
 	HasAuthMessagingService() bool
 	GetAuthMessagingService() IAuthMessagingService
 
-	SetLoginPath(loginPath string)
-	GetLoginPath() string
+	SetTokenPath(tokenPath string)
+	GetTokenPath() string
 
 	SetRegistrationPath(registrationPath string)
 	GetRegistrationPath() string
 
 	SetVerifyAccountPath(verifyAccountPath string)
 	GetVerifyAccountPath() string
+
+	SetResetPasswordPath(resetPasswordPath string)
+	GetResetPasswordPath() string
 
 	SetApiRoot(apiRoot string)
 	GetApiRoot() string
@@ -49,6 +52,7 @@ type IAuthService interface {
 	VerifyUserEmail(payload json.AuthVerficationPayload) errors.Error
 
 	AuthenticateUser(email string, password string) (*json.AuthToken, errors.Error)
+	RefreshAccessToken(refreshToken string) (*json.AuthToken, errors.Error)
 
 	// TODO -> the user can reset a pwd by clicking a btn. He/she recive an email with a comfirmation link
 	// on that link he could create another password

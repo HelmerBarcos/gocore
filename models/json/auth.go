@@ -34,10 +34,16 @@ type AuthRegisterMessagingPayload struct {
 	Gender           constants.UserGender
 }
 
+type AuthTokenRequestPayload struct {
+	GrantType    string `json:"grant_type" form:"grant_type" binding:"required"`
+	RefreshToken string `json:"refresh_token" form:"refresh_token" binding:"required"`
+}
+
 type AuthToken struct {
 	AccessToken  string  `json:"access_token" binding:"required"`
 	ExpiresIn    float64 `json:"expires_in" binding:"required"`
 	RefreshToken string  `json:"refresh_token" binding:"required"`
+	TokenType    string  `json:"token_type" binding:"required"`
 }
 
 type AuthChangeUserPasswordPayload struct {

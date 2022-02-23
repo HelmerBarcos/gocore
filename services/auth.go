@@ -50,14 +50,8 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 			return nil, someErr
 		}
 
-		jwt, _ := helpers.NewNonAuthJWT(user.GetEmail())
-
-		verifyPath := controller.GetVerifyAccountPath()
-		baseURL := helpers.NewAppURL().FrontendURL + controller.GetApiRoot()
-		verificationLink := fmt.Sprintf("%s%s?%s=%s", baseURL, verifyPath, constants.VerificationTokenParam, jwt)
-
+		verificationLink := service.newVerificationLink(user.GetEmail())
 		mesagingPayload := *factory.NewRegisterMessagingPayload(user, verificationLink)
-
 		userId, someErr = controller.GetAuthRepository().AddUser(user)
 		if !someErr.IsNilError() {
 			return nil, someErr
@@ -87,16 +81,44 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 
 func (service *AuthService) VerifyUserEmail(payload json.AuthVerficationPayload) errors.Error {
 	var someErr errors.Error
+	var user *models.User
 	controller := service.GetAuthController()
 
 	// is the token is not valid resend other email with another token
 
 	_, claims, err := helpers.DecodeJWT(payload.VerificationToken, false)
+	user, someErr = controller.GetAuthRepository().FindUser(claims.Email)
+
+	if !someErr.IsNilError() {
+		return someErr
+	}
+
+	// user already verified
+	if user.IsVerified() {
+		return someErr.SetNilError()
+	}
+
 	if err != nil {
 
 		v, _ := err.(*jwt.ValidationError)
 		if v.Errors == jwt.ValidationErrorExpired {
-			someErr.SetForbidden()
+
+			verificationLink := service.newVerificationLink(claims.Email)
+			mesagingPayload := *factory.NewRegisterMessagingPayload(user, verificationLink)
+
+			if controller.HasAuthMessagingService() {
+				_, someErr = controller.GetAuthMessagingService().SendVerifyEmail(mesagingPayload)
+			} else {
+				logger.SLogInfof(service.GetName(), "No messaging service provided")
+				someErr.SetInternalServerError()
+			}
+
+			if !someErr.IsNilError() {
+				return someErr
+			}
+
+			someErr.SetJWTExpiredError()
+			return someErr
 		}
 
 		if err != nil {
@@ -107,12 +129,13 @@ func (service *AuthService) VerifyUserEmail(payload json.AuthVerficationPayload)
 
 		return someErr
 	}
+
 	updateData, someErr := helpers.FlatObject(factory.NewEmptyVerifiedUser())
 	if !someErr.IsNilError() {
 		return someErr
 	}
 
-	_, someErr = controller.GetAuthRepository().UpdateUser(claims.Email, updateData)
+	_, someErr = controller.GetAuthRepository().UpdateUser(user.GetEmail(), updateData)
 	if !someErr.IsNilError() {
 		return someErr
 	}
@@ -162,6 +185,38 @@ func (service *AuthService) AuthenticateUser(email string, password string) (*js
 	return factory.NewAuthToken(accessToken, expiresIn, refreshToken), someErr.SetNilError()
 }
 
+func (service *AuthService) RefreshAccessToken(refreshToken string) (*json.AuthToken, errors.Error) {
+	var user *models.User
+	var someErr errors.Error
+	var authToken *json.AuthToken
+
+	_, refreshClaims, err := helpers.DecodeJWT(refreshToken, false)
+	if err != nil {
+		someErr.SetUnauthorized(err)
+	}
+
+	user, someErr = service.authController.GetAuthRepository().FindUser(refreshClaims.Email)
+	if !someErr.IsNilError() {
+		return nil, someErr
+	}
+
+	accessToken, expiresIn, err := helpers.NewAccessJWT(factory.NewJWTClaims(user))
+	if err != nil {
+		someErr.SetInternalServerError()
+		return nil, someErr
+	}
+
+	refreshToken, err = helpers.NewRefreshJWT(user.GetID(), user.GetEmail())
+	if err != nil {
+		someErr.SetInternalServerError()
+		return nil, someErr
+	}
+
+	authToken = factory.NewAuthToken(accessToken, expiresIn, refreshToken)
+
+	return authToken, someErr.SetNilError()
+}
+
 // TODO -> the user can reset a pwd by clicking a btn. He/she recive an email with a comfirmation link
 // on that link he could create another password
 // -> send email for restet
@@ -174,6 +229,16 @@ func (service *AuthService) ResetUserPassword(email string) errors.Error {
 func (service *AuthService) ChangeUserPassword(payload json.AuthChangeUserPasswordPayload) errors.Error {
 	var someErr errors.Error
 	return someErr.SetNilError()
+}
+
+func (service *AuthService) newVerificationLink(email string) string {
+	controller := service.GetAuthController()
+	jwt, _ := helpers.NewNonAuthJWT(email)
+
+	verifyPath := controller.GetVerifyAccountPath()
+	baseURL := helpers.NewAppURL().FrontendURL + controller.GetApiRoot()
+	verificationLink := fmt.Sprintf("%s%s?%s=%s", baseURL, verifyPath, constants.VerificationTokenParam, jwt)
+	return verificationLink
 }
 
 // ValidateAPIKey func

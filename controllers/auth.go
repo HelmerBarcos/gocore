@@ -4,8 +4,10 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gitlab.com/barcos.co/gocore/constants"
 	"gitlab.com/barcos.co/gocore/errors"
 	"gitlab.com/barcos.co/gocore/factory"
+	"gitlab.com/barcos.co/gocore/helpers"
 	"gitlab.com/barcos.co/gocore/interfaces"
 	"gitlab.com/barcos.co/gocore/models"
 	"gitlab.com/barcos.co/gocore/models/json"
@@ -17,9 +19,10 @@ type AuthController struct {
 	authMessagingService interfaces.IAuthMessagingService
 
 	apiRoot           string
-	loginPath         string
+	tokenPath         string
 	registrationPath  string
 	verifyAccountPath string
+	resetPasswordPath string
 }
 
 func NewAuthController(
@@ -63,12 +66,12 @@ func (controller *AuthController) GetAuthMessagingService() interfaces.IAuthMess
 	return controller.authMessagingService
 }
 
-func (controller *AuthController) SetLoginPath(loginPath string) {
-	controller.loginPath = loginPath
+func (controller *AuthController) SetTokenPath(tokenPath string) {
+	controller.tokenPath = tokenPath
 }
 
-func (controller *AuthController) GetLoginPath() string {
-	return controller.loginPath
+func (controller *AuthController) GetTokenPath() string {
+	return controller.tokenPath
 }
 
 func (controller *AuthController) SetRegistrationPath(registrationPath string) {
@@ -87,6 +90,14 @@ func (controller *AuthController) GetVerifyAccountPath() string {
 	return controller.verifyAccountPath
 }
 
+func (controller *AuthController) SetResetPasswordPath(resetPasswordPath string) {
+	controller.resetPasswordPath = resetPasswordPath
+}
+
+func (controller *AuthController) GetResetPasswordPath() string {
+	return controller.resetPasswordPath
+}
+
 func (controller *AuthController) SetApiRoot(apiRoot string) {
 	controller.apiRoot = apiRoot
 }
@@ -95,19 +106,40 @@ func (controller *AuthController) GetApiRoot() string {
 	return controller.apiRoot
 }
 
-func (controller *AuthController) Login(ctx *gin.Context) {
+func (controller *AuthController) Token(ctx *gin.Context) {
 
 	var someErr errors.Error
 	var jsonRes *json.AuthToken
-	email, password, ok := ctx.Request.BasicAuth()
-	someErr.SetUnauthorized()
+	var queryReq *json.AuthTokenRequestPayload
 
-	if !ok || email == "" || password == "" {
+	if err := ctx.ShouldBindQuery(&queryReq); err != nil {
+		someErr = errors.NewBindingTypeError(err)
 		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
 		return
 	}
 
-	jsonRes, someErr = controller.GetAuthService().AuthenticateUser(email, password)
+	if !helpers.HasRequestGrantType(queryReq.GrantType) {
+		someErr.SetBadRequest()
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	email, password, ok := ctx.Request.BasicAuth()
+	someErr.SetUnauthorized()
+
+	if queryReq.GrantType == constants.PasswordGrantType {
+		if !ok || email == "" || password == "" {
+			ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+			return
+		}
+
+		jsonRes, someErr = controller.GetAuthService().AuthenticateUser(email, password)
+	}
+
+	if queryReq.GrantType == constants.RefreshTokenGrantType {
+		jsonRes, someErr = controller.GetAuthService().RefreshAccessToken(queryReq.RefreshToken)
+	}
+
 	if !someErr.IsNilError() {
 		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
 		return
@@ -141,11 +173,6 @@ func (controller *AuthController) Register(ctx *gin.Context) {
 		return
 	}
 
-	// if !gocore.GetSystemConfigs().IsDebugMode() {
-	// 	result.DeleteVerifyToken()
-	// 	ctx.JSON(http.StatusCreated, result)
-	// 	return
-	// }
 	ctx.JSON(http.StatusCreated, factory.NewRegisterResponse(user))
 }
 
@@ -168,6 +195,7 @@ func (controller *AuthController) VerifyAccount(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"status": "ok"})
 }
 
-func (controller *AuthController) PasswordReset(ctx *gin.Context) {
+func (controller *AuthController) ResetPassword(ctx *gin.Context) {
+	// TDOD
 	ctx.JSON(http.StatusOK, gin.H{"path": ctx.FullPath(), "number": 3})
 }

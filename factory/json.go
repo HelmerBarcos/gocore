@@ -1,6 +1,7 @@
 package factory
 
 import (
+	"gitlab.com/barcos.co/gocore/constants"
 	"gitlab.com/barcos.co/gocore/helpers"
 	"gitlab.com/barcos.co/gocore/models"
 	"gitlab.com/barcos.co/gocore/models/json"
@@ -28,6 +29,7 @@ func NewAuthToken(accessToken string, expiresIn float64, refreshToken string) *j
 		AccessToken:  accessToken,
 		ExpiresIn:    expiresIn,
 		RefreshToken: refreshToken,
+		TokenType:    constants.BearerTokenType,
 	}
 }
 
