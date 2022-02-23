@@ -36,10 +36,13 @@ func NewDeleteRouter(path string, handlers ...interfaces.IHanlder) *http.Router 
 	return http.NewDeleteRouter(path, handlers...)
 }
 
-func NewAuthController(service interfaces.IAuthService, repository interfaces.IAuthRepository) *controllers.AuthController {
-	return controllers.NewAuthController(service, repository)
+func NewAuthController(
+	authRepository interfaces.IAuthRepository,
+	authService interfaces.IAuthService,
+	authMessagingService interfaces.IAuthMessagingService) *controllers.AuthController {
+	return controllers.NewAuthController(authRepository, authService, authMessagingService)
 }
 
-func NewAuthService(messagingService interfaces.IAuthMessagingService, authRepositoryRef interfaces.IAuthRepository) *services.AuthService {
-	return services.NewAuthService(messagingService, authRepositoryRef)
+func NewAuthService() *services.AuthService {
+	return services.NewAuthService()
 }

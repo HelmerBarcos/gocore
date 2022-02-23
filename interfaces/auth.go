@@ -6,7 +6,30 @@ import (
 	"gitlab.com/barcos.co/gocore/models/json"
 )
 
+type IAuthController interface {
+	HasAuthRepository() bool
+	GetAuthRepository() IAuthRepository
+
+	HasAuthService() bool
+	GetAuthService() IAuthService
+
+	HasAuthMessagingService() bool
+	GetAuthMessagingService() IAuthMessagingService
+
+	SetLoginPath(loginPath string)
+	GetLoginPath() string
+
+	SetRegistrationPath(registrationPath string)
+	GetRegistrationPath() string
+
+	SetVerifyAccountPath(verifyAccountPath string)
+	GetVerifyAccountPath() string
+}
+
 type IAuthRepository interface {
+	GetAuthController() IAuthController
+	SetAuthController(controller IAuthController)
+
 	FindUser(email string) (*models.User, *errors.Error)
 	UpdateUser(email string, data UpdateData) (*models.User, *errors.Error)
 	VerifyUser(email string) (bool, *errors.Error)
@@ -16,6 +39,9 @@ type IAuthRepository interface {
 }
 
 type IAuthService interface {
+	GetAuthController() IAuthController
+	SetAuthController(controller IAuthController)
+
 	RegisterUserByEmail(payload json.AuthRegisterPayload) (*models.User, *errors.Error)
 	VerifyUserEmail(payload json.AuthVerficationPayload) *errors.Error
 
@@ -26,16 +52,15 @@ type IAuthService interface {
 	ResetUserPassword(email string) *errors.Error                                // -> send email for restet
 	ChangeUserPassword(payload json.AuthChangeUserPasswordPayload) *errors.Error // verify token and so change pwd
 
-	GetAuthRepository() IAuthRepository
-	HasAuthRepository() bool
-
-	GetMessagingService() IAuthMessagingService
-	HasMessagingService() bool
 	IAbstractService
 }
 
 type IAuthMessagingService interface {
+	GetAuthController() IAuthController
+	SetAuthController(controller IAuthController)
+
 	SendVerifyEmail(payload json.AuthRegisterMessagingPayload) (bool, errors.Error)
 	SendResetPasswordEmail(email string) (bool, errors.Error)
+
 	IAbstractMessagingService
 }

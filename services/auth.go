@@ -23,37 +23,30 @@ var domain = os.Getenv(constants.DOMAIN_ENV)
 
 type AuthService struct {
 	models.AstractService
-	messagingService  interfaces.IAuthMessagingService
-	authRepositoryRef interfaces.IAuthRepository
+	authController interfaces.IAuthController
 }
 
-func NewAuthService(messagingService interfaces.IAuthMessagingService, authRepositoryRef interfaces.IAuthRepository) *AuthService {
-	s := AuthService{messagingService: messagingService, authRepositoryRef: authRepositoryRef}
-	s.SetName("Auth Service")
-	return &s
+func NewAuthService() *AuthService {
+	authService := AuthService{}
+	authService.SetName("Auth Service")
+	return &authService
 }
 
-func (service *AuthService) HasMessagingService() bool {
-	return service.messagingService != nil
+func (service *AuthService) GetAuthController() interfaces.IAuthController {
+	return service.authController
 }
 
-func (service *AuthService) GetMessagingService() interfaces.IAuthMessagingService {
-	return service.messagingService
+func (service *AuthService) SetAuthController(authController interfaces.IAuthController) {
+	service.authController = authController
 }
 
-func (service *AuthService) HasAuthRepository() bool {
-	return service.authRepositoryRef != nil
-}
-
-func (service *AuthService) GetAuthRepository() interfaces.IAuthRepository {
-	return service.authRepositoryRef
-}
 func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload) (*models.User, *errors.Error) {
 
 	user := models.User{}
 	var someErr *errors.Error
+	controller := service.GetAuthController()
 
-	if service.HasAuthRepository() {
+	if controller.HasAuthRepository() {
 
 		createdUser, someErr := factory.NewUser(payload)
 		if !someErr.IsNilError() {
@@ -66,13 +59,13 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 		verificationLink := fmt.Sprintf("https://%s/verify_account?verification_token=%s", domain, jwt)
 		payload := factory.NewRegisterMessagingPayload(createdUser, verificationLink)
 
-		userId, someErr := service.GetAuthRepository().AddUser(*createdUser)
+		userId, someErr := controller.GetAuthRepository().AddUser(*createdUser)
 		if !someErr.IsNilError() {
 			return nil, someErr
 		}
 
-		if service.HasMessagingService() {
-			_, *someErr = service.GetMessagingService().SendVerifyEmail(*payload)
+		if controller.HasAuthMessagingService() {
+			_, *someErr = controller.GetAuthMessagingService().SendVerifyEmail(*payload)
 		} else {
 			logger.SLogInfof(prefix, "No messaging service provided")
 			someErr.SetInternalServerError()
@@ -105,7 +98,9 @@ func (service *AuthService) AuthenticateUser(email string, password string) (*js
 	someErr.SetUnauthorized()
 	// withPassword, withToken := false, true
 
-	user, err := service.authRepositoryRef.FindUser(email)
+	controller := service.GetAuthController()
+
+	user, err := controller.GetAuthRepository().FindUser(email)
 	if !err.IsNilError() {
 		return &resPayload, err
 	}

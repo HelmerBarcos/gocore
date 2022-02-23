@@ -16,6 +16,7 @@ type Server struct {
 	port         int
 	ginEngine    *gin.Engine
 	systemConfig system.SystemConfig
+	root         string
 }
 
 func NewServer() *Server {
@@ -23,6 +24,14 @@ func NewServer() *Server {
 	// TODO https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies
 	s.routers = routersArray{}
 	return &s
+}
+
+func (s *Server) SetRoot(root string) {
+	s.root = root
+}
+
+func (s *Server) GetRoot() string {
+	return s.root
 }
 
 func (s *Server) GetPort() int {
@@ -69,7 +78,7 @@ func (s *Server) Start() {
 
 func (s *Server) AddRouter(r *Router) {
 
-	uri := fmt.Sprintf("/api/v1%s", r.path)
+	uri := fmt.Sprintf("%s%s", s.GetRoot(), r.path)
 
 	var handlers []gin.HandlerFunc
 
