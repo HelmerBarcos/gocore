@@ -11,9 +11,9 @@ import (
 	"gitlab.com/barcos.co/gocore/models/json"
 )
 
-func NewVerifiedUser(userID string) *models.User {
+func NewEmptyVerifiedUser() *models.User {
 	user := models.User{}
-	return user.SetVerified().SetUpdated(userID).SetID(userID)
+	return user.SetVerified()
 }
 
 func NewUser(payload json.AuthRegisterPayload) (*models.User, errors.Error) {

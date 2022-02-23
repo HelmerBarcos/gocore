@@ -107,13 +107,10 @@ func (service *AuthService) VerifyUserEmail(payload json.AuthVerficationPayload)
 
 		return someErr
 	}
-	updateData, someErr := helpers.FlatObject(factory.NewVerifiedUser(claims.ID))
+	updateData, someErr := helpers.FlatObject(factory.NewEmptyVerifiedUser())
 	if !someErr.IsNilError() {
 		return someErr
 	}
-
-	// TODO
-	fmt.Println(updateData)
 
 	_, someErr = controller.GetAuthRepository().UpdateUser(claims.Email, updateData)
 	if !someErr.IsNilError() {
