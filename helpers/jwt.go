@@ -41,7 +41,7 @@ func NewAccessJWT(claims JWTClaims) (string, float64, error) {
 // NewRefreshJWT generates a refresh token
 func NewRefreshJWT(userID string, email string) (string, error) {
 	claims := &JWTClaims{
-		RegisteredClaims: GetStandardClaims(userID, RefreshTokenDuration),
+		RegisteredClaims: GetRegisteredClaims(userID, RefreshTokenDuration),
 		Email:            email,
 	}
 
@@ -99,7 +99,7 @@ func customKeyFunc(token *jwt.Token) (interface{}, error) {
 	return AuthJWTSecretBytes, nil
 }
 
-func GetStandardClaims(userID string, duration ...time.Duration) jwt.RegisteredClaims {
+func GetRegisteredClaims(userID string, duration ...time.Duration) jwt.RegisteredClaims {
 	jwtDuration := AccessTokenDefaultDuration
 	now := time.Now()
 

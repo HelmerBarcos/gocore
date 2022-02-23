@@ -33,10 +33,10 @@ func NewAuthToken(accessToken string, expiresIn int, refreshToken string) *json.
 
 func NewJWTClaims(user *models.User, scopes ...string) helpers.JWTClaims {
 	claims := helpers.JWTClaims{
-		StandardClaims: helpers.GetStandardClaims(user.GetID()),
-		Email:          user.GetEmail(),
-		FirstName:      user.FirstName,
-		LastName:       user.LastName,
+		RegisteredClaims: helpers.GetRegisteredClaims(user.GetID()),
+		Email:            user.GetEmail(),
+		FirstName:        user.FirstName,
+		LastName:         user.LastName,
 	}
 
 	claims.Scopes = append(claims.Scopes, scopes...)
