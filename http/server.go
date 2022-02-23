@@ -77,7 +77,7 @@ func (s *Server) Start() {
 	fmt.Printf("Http server successfully started at port %d\n", s.port)
 }
 
-func (s *Server) AddRouter(r *Router) {
+func (s *Server) AddRouter(r *Router) *Server {
 
 	uri := fmt.Sprintf("%s%s", s.GetRoot(), r.path)
 
@@ -97,4 +97,5 @@ func (s *Server) AddRouter(r *Router) {
 	r.setHandlers(handlers...)
 	r.setPath(uri)
 	s.routers = append(s.routers, r)
+	return s
 }

@@ -22,7 +22,8 @@ const (
 )
 
 const (
-	IDParam = "id"
+	IDParam                = "id"
+	VerificationTokenParam = "verification_token"
 )
 
 const (

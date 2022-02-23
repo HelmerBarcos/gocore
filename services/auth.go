@@ -42,24 +42,26 @@ func (service *AuthService) SetAuthController(authController interfaces.IAuthCon
 
 func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload) (*models.User, *errors.Error) {
 
-	user := models.User{}
+	var user *models.User
 	var someErr *errors.Error
 	controller := service.GetAuthController()
 
 	if controller.HasAuthRepository() {
 
-		createdUser, someErr := factory.NewUser(payload)
+		user, someErr := factory.NewUser(payload)
 		if !someErr.IsNilError() {
 			return nil, someErr
 		}
-		user = *createdUser
 
 		jwt, _ := helpers.GenerateNonAuthJWT(payload.Email)
-		// TODO chnage to a system var
-		verificationLink := fmt.Sprintf("https://%s/verify_account?verification_token=%s", domain, jwt)
-		payload := factory.NewRegisterMessagingPayload(createdUser, verificationLink)
 
-		userId, someErr := controller.GetAuthRepository().AddUser(*createdUser)
+		basePath := helpers.GetBaseServerPath()
+		verifyPath := controller.GetVerifyAccountPath()
+		verificationLink := fmt.Sprintf("%s%s?%s=%s", basePath, verifyPath, constants.VerificationTokenParam, jwt)
+
+		payload := factory.NewRegisterMessagingPayload(user, verificationLink)
+
+		userId, someErr := controller.GetAuthRepository().AddUser(user)
 		if !someErr.IsNilError() {
 			return nil, someErr
 		}
@@ -83,7 +85,7 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 		logger.SLogInfof(prefix, "No auth repository provided")
 	}
 
-	return &user, someErr
+	return user, someErr
 }
 
 func (service *AuthService) VerifyUserEmail(payload json.AuthVerficationPayload) *errors.Error {

@@ -16,13 +16,13 @@ type IAuthController interface {
 	HasAuthMessagingService() bool
 	GetAuthMessagingService() IAuthMessagingService
 
-	SetLoginPath(loginPath string) IAuthController
+	SetLoginPath(loginPath string)
 	GetLoginPath() string
 
-	SetRegistrationPath(registrationPath string) IAuthController
+	SetRegistrationPath(registrationPath string)
 	GetRegistrationPath() string
 
-	SetVerifyAccountPath(verifyAccountPath string) IAuthController
+	SetVerifyAccountPath(verifyAccountPath string)
 	GetVerifyAccountPath() string
 }
 
@@ -33,7 +33,7 @@ type IAuthRepository interface {
 	FindUser(email string) (*models.User, *errors.Error)
 	UpdateUser(email string, data UpdateData) (*models.User, *errors.Error)
 	VerifyUser(email string) (bool, *errors.Error)
-	AddUser(user models.User) (string, *errors.Error)
+	AddUser(user *models.User) (string, *errors.Error)
 	DeleteUser(email string) (bool, *errors.Error)
 	IAbstractRepository
 }
