@@ -22,7 +22,7 @@ type AuthRegisterResult struct {
 }
 
 type AuthVerficationPayload struct {
-	VerificationToken string `json:"verification_token" binding:"required"`
+	VerificationToken string `json:"verification_token" form:"verification_token" binding:"required"`
 }
 
 type AuthRegisterMessagingPayload struct {

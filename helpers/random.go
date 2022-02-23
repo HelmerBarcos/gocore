@@ -5,17 +5,47 @@ import (
 	"log"
 	"net"
 
+	"github.com/chidiwilliams/flatbson"
+	"gitlab.com/barcos.co/gocore/errors"
 	"gitlab.com/barcos.co/gocore/system"
 )
 
-func GetBaseServerPath() string {
-	protocol := fmt.Sprintf("https://%s", system.GetSystemConfigs().GetDomain())
+type AppURL struct {
+	FrontendURL string
+	APIURL      string
+}
 
-	if system.GetSystemConfigs().IsDebugMode() {
-		protocol = fmt.Sprintf("http://%s:%s", GetOutboundIP(), system.GetSystemConfigs().GetPort())
+func NewAppURL() AppURL {
+	url := AppURL{}
+	protocol := "https://"
+	port := ""
+	portTmp := system.GetSystemConfigs().GetPort()
+	domain := system.GetSystemConfigs().GetDomain()
+
+	frontendPort := ""
+	frontendPortTmp := system.GetSystemConfigs().GetFrontendPort()
+	frontendDomain := system.GetSystemConfigs().GetFrontendDomain()
+	isDebug := system.GetSystemConfigs().IsDebugMode()
+
+	localIp := GetOutboundIP()
+
+	if isDebug {
+		protocol = "http://"
+		if domain == "localhost" || domain == "" {
+			domain = localIp.String()
+		}
+
+		if frontendDomain == "localhost" || frontendDomain == "" {
+			frontendDomain = localIp.String()
+		}
+
+		port = ":" + portTmp
+		frontendPort = ":" + frontendPortTmp
 	}
 
-	return protocol
+	url.APIURL = fmt.Sprintf("%s%s%s", protocol, domain, port)
+	url.FrontendURL = fmt.Sprintf("%s%s%s", protocol, frontendDomain, frontendPort)
+	return url
 }
 
 // Get preferred outbound ip of this machine
@@ -31,21 +61,14 @@ func GetOutboundIP() net.IP {
 	return localAddr.IP
 }
 
-// import (
-// 	"gitlab.com/buky.co/core/errors"
+func FlatObject(updateData interface{}) (map[string]interface{}, errors.Error) {
+	var someErr errors.Error
+	flat, err := flatbson.Flatten(updateData)
+	if err != nil {
+		someErr.SetInternalServerError()
+		return nil, someErr
+	}
 
-// 	"github.com/chidiwilliams/flatbson"
-// 	"go.mongodb.org/mongo-driver/bson/primitive"
-// )
-
-// func FlatObject(updateData interface{}) (map[string]interface{}, errors.BukyError) {
-// 	var someErr errors.BukyError
-// 	flat, err := flatbson.Flatten(updateData)
-// 	if err != nil {
-// 		someErr.SetInternalServerError()
-// 		return nil, someErr
-// 	}
-
-// 	someErr.SetNilError()
-// 	return flat, someErr
-// }
+	someErr.SetNilError()
+	return flat, someErr
+}

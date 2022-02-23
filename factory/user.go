@@ -11,6 +11,11 @@ import (
 	"gitlab.com/barcos.co/gocore/models/json"
 )
 
+func NewVerifiedUser(userID string) *models.User {
+	user := models.User{}
+	return user.SetVerified().SetUpdated(userID).SetID(userID)
+}
+
 func NewUser(payload json.AuthRegisterPayload) (*models.User, errors.Error) {
 	now := time.Now()
 	hashedPassword, someErr := helpers.NewHashedPasswordFromString(payload.Password)

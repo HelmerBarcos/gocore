@@ -150,8 +150,22 @@ func (controller *AuthController) Register(ctx *gin.Context) {
 }
 
 func (controller *AuthController) VerifyAccount(ctx *gin.Context) {
-	verificationToken := ctx.Query("verification_token")
-	ctx.JSON(http.StatusOK, gin.H{"verification_token": verificationToken})
+	var someErr errors.Error
+	var queryReq json.AuthVerficationPayload
+
+	if err := ctx.ShouldBindQuery(&queryReq); err != nil {
+		someErr = errors.NewBindingTypeError(err)
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	someErr = controller.GetAuthService().VerifyUserEmail(queryReq)
+	if !someErr.IsNilError() {
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"status": "ok"})
 }
 
 func (controller *AuthController) PasswordReset(ctx *gin.Context) {

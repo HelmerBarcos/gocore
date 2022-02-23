@@ -14,6 +14,7 @@ import (
 	"gitlab.com/barcos.co/gocore/models/json"
 
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt"
 )
 
 type AuthService struct {
@@ -51,10 +52,9 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 
 		jwt, _ := helpers.NewNonAuthJWT(user.GetEmail())
 
-		basePath := helpers.GetBaseServerPath()
 		verifyPath := controller.GetVerifyAccountPath()
-		root := controller.GetApiRoot()
-		verificationLink := fmt.Sprintf("%s%s%s?%s=%s", basePath, root, verifyPath, constants.VerificationTokenParam, jwt)
+		baseURL := helpers.NewAppURL().FrontendURL + controller.GetApiRoot()
+		verificationLink := fmt.Sprintf("%s%s?%s=%s", baseURL, verifyPath, constants.VerificationTokenParam, jwt)
 
 		mesagingPayload := *factory.NewRegisterMessagingPayload(user, verificationLink)
 
@@ -87,6 +87,39 @@ func (service *AuthService) RegisterUserByEmail(payload json.AuthRegisterPayload
 
 func (service *AuthService) VerifyUserEmail(payload json.AuthVerficationPayload) errors.Error {
 	var someErr errors.Error
+	controller := service.GetAuthController()
+
+	// is the token is not valid resend other email with another token
+
+	_, claims, err := helpers.DecodeJWT(payload.VerificationToken, false)
+	if err != nil {
+
+		v, _ := err.(*jwt.ValidationError)
+		if v.Errors == jwt.ValidationErrorExpired {
+			someErr.SetForbidden()
+		}
+
+		if err != nil {
+			someErr.SetUnauthorized(err)
+		} else {
+			someErr.SetBadRequest(fmt.Errorf("the %s is not valid", constants.VerificationTokenParam))
+		}
+
+		return someErr
+	}
+	updateData, someErr := helpers.FlatObject(factory.NewVerifiedUser(claims.ID))
+	if !someErr.IsNilError() {
+		return someErr
+	}
+
+	// TODO
+	fmt.Println(updateData)
+
+	_, someErr = controller.GetAuthRepository().UpdateUser(claims.Email, updateData)
+	if !someErr.IsNilError() {
+		return someErr
+	}
+
 	return someErr.SetNilError()
 }
 
@@ -108,24 +141,14 @@ func (service *AuthService) AuthenticateUser(email string, password string) (*js
 		return nil, someErr
 	}
 
-	// if user != nil && !user.IsVerified() {
-	// 	someErr.SetForbidden()
-	// 	someErr.BukyErrorCode = errors.EmailValidationNeededErr
-	// 	return resPayload, nil, someErr
-	// }
+	if !user.IsVerified() {
+		someErr.SetEmailValidationNeededError()
+		return nil, someErr
+	}
 
 	if !helpers.ComparePasswords(user.Password, password) {
 		return nil, someErr
 	}
-
-	// if !withPassword {
-	// 	user.Password = ""
-	// }
-
-	// if !withToken {
-	// 	someErr.SetNilError()
-	// 	return resPayload, user, someErr
-	// }
 
 	accessToken, expiresIn, err = helpers.NewAccessJWT(factory.NewJWTClaims(user))
 	if err != nil {

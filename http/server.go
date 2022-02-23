@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"gitlab.com/barcos.co/gocore/constants"
 	"gitlab.com/barcos.co/gocore/helpers"
 	"gitlab.com/barcos.co/gocore/services"
 	"gitlab.com/barcos.co/gocore/system"
@@ -20,7 +22,13 @@ type Server struct {
 }
 
 func NewServer() *Server {
-	s := Server{port: 8080, ginEngine: gin.Default()}
+	s := Server{ginEngine: gin.Default()}
+	port, err := strconv.Atoi(system.GetSystemConfigs().GetPort())
+	if err != nil {
+		log.Fatal(fmt.Sprintf("%s couldnt be parsed", constants.HTTP_PORT_ENV))
+	}
+
+	s.port = port
 	// TODO https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies
 	s.routers = routersArray{}
 	return &s
@@ -37,10 +45,6 @@ func (s *Server) GetApiRoot() string {
 
 func (s *Server) GetPort() int {
 	return s.port
-}
-func (s *Server) SetPort(port int) *Server {
-	s.port = port
-	return s
 }
 
 func (s *Server) SetSystemConfig(systemConfig system.SystemConfig) *Server {

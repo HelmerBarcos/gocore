@@ -22,6 +22,31 @@ func (user *User) GetID() string {
 	return user.ID
 }
 
+func (user *User) SetID(Id string) *User {
+	user.ID = Id
+	return user
+}
+
 func (user *User) GetEmail() string {
 	return user.Email.GetEmail()
+}
+
+func (user *User) IsVerified() bool {
+	return user.Email.Verified
+}
+
+func (user *User) SetVerified() *User {
+	now := time.Now()
+	user.Email = base.Email{}
+	user.Email.Verified = true
+	user.Email.VerifiedAt = &now
+	user.State = constants.Active
+	return user
+}
+
+func (user *User) SetUpdated(by string) *User {
+	now := time.Now()
+	user.UpdatedAt = &now
+	user.UpdatedBy = by
+	return user
 }
