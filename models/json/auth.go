@@ -35,9 +35,9 @@ type AuthRegisterMessagingPayload struct {
 }
 
 type AuthToken struct {
-	AccessToken  string `json:"access_token" binding:"required"`
-	ExpiresIn    int    `json:"expires_in" binding:"required"`
-	RefreshToken string `json:"refresh_token" binding:"required"`
+	AccessToken  string  `json:"access_token" binding:"required"`
+	ExpiresIn    float64 `json:"expires_in" binding:"required"`
+	RefreshToken string  `json:"refresh_token" binding:"required"`
 }
 
 type AuthChangeUserPasswordPayload struct {

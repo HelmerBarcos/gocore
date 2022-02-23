@@ -23,7 +23,7 @@ func NewRegisterMessagingPayload(user *models.User, verificationLink string) *js
 	}
 }
 
-func NewAuthToken(accessToken string, expiresIn int, refreshToken string) *json.AuthToken {
+func NewAuthToken(accessToken string, expiresIn float64, refreshToken string) *json.AuthToken {
 	return &json.AuthToken{
 		AccessToken:  accessToken,
 		ExpiresIn:    expiresIn,
