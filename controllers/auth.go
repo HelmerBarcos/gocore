@@ -13,6 +13,13 @@ import (
 	"gitlab.com/barcos.co/gocore/models/request"
 )
 
+/*
+AuthController This Auth Controller follow the logic described by the
+section 4.3 Resource Owner Password Credentials Grant
+of The OAuth 2.0 Authorization Framework
+
+https://datatracker.ietf.org/doc/html/rfc6749#section-4.3
+*/
 type AuthController struct {
 	authRepository       interfaces.IAuthRepository
 	authService          interfaces.IAuthService
@@ -25,6 +32,7 @@ type AuthController struct {
 	resetPasswordPath string
 }
 
+// NewAuthController
 func NewAuthController(
 	authRepository interfaces.IAuthRepository,
 	authService interfaces.IAuthService,
@@ -112,6 +120,12 @@ func (controller *AuthController) Token(ctx *gin.Context) {
 	var jsonRes *request.AuthToken
 	var queryReq *request.AuthTokenRequestPayload
 
+	if ctx.Request.URL.Fragment != "" {
+		someErr.SetBadRequest()
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
 	if err := ctx.ShouldBindQuery(&queryReq); err != nil {
 		someErr = errors.NewBindingTypeError(err)
 		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
@@ -147,6 +161,10 @@ func (controller *AuthController) Token(ctx *gin.Context) {
 
 	// TODO -> ensure httpOnly and secured cookie
 	// c.SetCookie(TokenCookieName, jwtToken, TokenCookieMaxAge, "/", "", false, false)
+
+	ctx.Header(constants.CacheControlHeader, constants.NoStore)
+	ctx.Header(constants.PragmaHeader, constants.NoCache)
+
 	ctx.JSON(http.StatusOK, jsonRes)
 
 }

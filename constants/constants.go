@@ -42,6 +42,11 @@ const (
 	APIKeyHeader      = "X-API-Key"
 	ContentTypeHeader = "Content-Type"
 	BearerTokenType   = "Bearer"
+
+	CacheControlHeader = "Cache-Control"
+	PragmaHeader       = "Pragma"
+	NoStore            = "no-store"
+	NoCache            = "no-cache"
 )
 
 const (

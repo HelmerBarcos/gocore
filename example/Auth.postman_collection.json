@@ -1,0 +1,262 @@
+{
+	"info": {
+		"_postman_id": "11bbd140-26b4-4326-9e9e-e5529bef3c72",
+		"name": "Auth",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Register",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\" : \"helmerluis@hotmail.com\",\n    \"password\": \"1234567890\",\n    \"first_name\": \"Helmer Luis\",\n    \"last_name\": \"Barcos Paso\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:3030/api/v1/auth/register",
+					"host": [
+						"localhost"
+					],
+					"port": "3030",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"register"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "Register",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"name": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"helmerluis@hotmail.com\",\n    \"password\": \"1234567890\",\n    \"first_name\": \"Helmer Luis\",\n    \"last_name\": \"Barcos Paso\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:3030/api/v1/auth/register",
+							"host": [
+								"localhost"
+							],
+							"port": "3030",
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"register"
+							]
+						}
+					},
+					"status": "Created",
+					"code": 201,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Date",
+							"value": "Wed, 23 Feb 2022 23:13:11 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "38"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"user_id\": \"6216bf87d1169695b24dd9c1\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Verify Account",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "localhost:3030/api/v1/auth/verify_account?verification_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDU4MzA3OTEsImVtYWlsIjoiaGVsbWVybHVpc0Bob3RtYWlsLmNvbSJ9.T-p38_JI4LwYn-bKfeuPp7d_stJoXbI6DYoCynDMrxw",
+					"host": [
+						"localhost"
+					],
+					"port": "3030",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"verify_account"
+					],
+					"query": [
+						{
+							"key": "verification_token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDU4MzA3OTEsImVtYWlsIjoiaGVsbWVybHVpc0Bob3RtYWlsLmNvbSJ9.T-p38_JI4LwYn-bKfeuPp7d_stJoXbI6DYoCynDMrxw"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Login",
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "123456789",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "helmerluis@hotmail.com",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "localhost:3030/api/v1/auth/token?grant_type=password",
+					"host": [
+						"localhost"
+					],
+					"port": "3030",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"token"
+					],
+					"query": [
+						{
+							"key": "grant_type",
+							"value": "password"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Refresh Acces Token",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "localhost:3030/api/v1/auth/token?grant_type=refresh_token&refresh_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJTT1MgUG9ydGFsIEFQSSIsInN1YiI6IjYyMTZiZjg3ZDExNjk2OTViMjRkZDljMSIsImV4cCI6MTY0NjI2Mjk0NCwiaWF0IjoxNjQ1NjU4MTQ0LCJlbWFpbCI6ImhlbG1lcmx1aXNAaG90bWFpbC5jb20ifQ.HFWZuZ-Ow0htqeiZIXTzpwTcG7OJT6YUz-Up1a6dYWs",
+					"host": [
+						"localhost"
+					],
+					"port": "3030",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"token"
+					],
+					"query": [
+						{
+							"key": "grant_type",
+							"value": "refresh_token"
+						},
+						{
+							"key": "refresh_token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJTT1MgUG9ydGFsIEFQSSIsInN1YiI6IjYyMTZiZjg3ZDExNjk2OTViMjRkZDljMSIsImV4cCI6MTY0NjI2Mjk0NCwiaWF0IjoxNjQ1NjU4MTQ0LCJlbWFpbCI6ImhlbG1lcmx1aXNAaG90bWFpbC5jb20ifQ.HFWZuZ-Ow0htqeiZIXTzpwTcG7OJT6YUz-Up1a6dYWs"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Start Reset Password",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "localhost:3030/api/v1/auth/reset_password?email=helmerluis@hotmail.com",
+					"host": [
+						"localhost"
+					],
+					"port": "3030",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"reset_password"
+					],
+					"query": [
+						{
+							"key": "email",
+							"value": "helmerluis@hotmail.com"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Do Reset Password",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"old_password\": \"1234567890\",\n    \"new_password\" : \"123456789\",\n    \"verification_token\" : \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDU4MzA5NjMsImVtYWlsIjoiaGVsbWVybHVpc0Bob3RtYWlsLmNvbSJ9.2a8O98KkW_dX9yhUkC1TWhY8P0RqrGyE2K9DS_63iR8\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:3030/api/v1/auth/reset_password?email=helmerluis@hotmail.com&verification_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDU4MzA5NjMsImVtYWlsIjoiaGVsbWVybHVpc0Bob3RtYWlsLmNvbSJ9.2a8O98KkW_dX9yhUkC1TWhY8P0RqrGyE2K9DS_63iR8",
+					"host": [
+						"localhost"
+					],
+					"port": "3030",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"reset_password"
+					],
+					"query": [
+						{
+							"key": "email",
+							"value": "helmerluis@hotmail.com"
+						},
+						{
+							"key": "verification_token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDU4MzA5NjMsImVtYWlsIjoiaGVsbWVybHVpc0Bob3RtYWlsLmNvbSJ9.2a8O98KkW_dX9yhUkC1TWhY8P0RqrGyE2K9DS_63iR8"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
