@@ -3,7 +3,7 @@ package errors
 import (
 	"fmt"
 
-	"github.com/go-playground/validator"
+	"github.com/go-playground/validator/v10"
 )
 
 // Code is the code for the errors

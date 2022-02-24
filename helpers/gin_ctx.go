@@ -3,8 +3,8 @@ package helpers
 import (
 	"gitlab.com/barcos.co/gocore/constants"
 
-	"github.com/dgrijalva/jwt-go"
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v4"
 )
 
 // GetRequestJWT gets the JWT on the actual Request
