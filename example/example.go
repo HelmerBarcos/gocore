@@ -3,8 +3,8 @@ package example
 import (
 	"github.com/joho/godotenv"
 	"gitlab.com/barcos.co/gocore"
-	ownrepositories "gitlab.com/barcos.co/gocore/example/repositories"
-	ownservices "gitlab.com/gocore/example/services"
+	ownrepositories "gitlab.com/barcos.co/gocore/example/ownrepositories"
+	ownservices "gitlab.com/barcos.co/gocore/example/ownservices"
 )
 
 func main() {
