@@ -1,15 +1,18 @@
 # Go Core - OAuth2 🛡️🔐 Core Server
-Add OAuth2 functionality to your project with this pkg written in Golang - 4.3 Resource Owner Password Credentials Grant - https://datatracker.ietf.org/doc/html/rfc6749#section-4.3
+Add `OAuth2` functionality to your project with this pkg written in Golang
+</br>
+It just implements the 4.3 Resource Owner Password Credentials Grant</br>
+https://datatracker.ietf.org/doc/html/rfc6749#section-4.3
 
 The project makes use of following dependencies
 1. https://github.com/gin-gonic/gin
-2. github.com/go-playground/validator/v10
-3. github.com/google/uuid
-4. github.com/golang-jwt/jwt/v4
-5. github.com/chidiwilliams/flatbson
-6. github.com/matoous/go-nanoid/v2
-7. golang.org/x/crypto
-8. golang.org/x/text
+2. https://github.com/go-playground/validator/v10
+3. https://github.com/google/uuid
+4. https://github.com/golang-jwt/jwt/v4
+5. https://github.com/chidiwilliams/flatbson
+6. https://github.com/matoous/go-nanoid/v2
+7. https://golang.org/x/crypto
+8. https://golang.org/x/text
 9. All other indirect deps 
 ## Example - How to implement the core pkg ?
 You could see an example how to add the code to your Golang project - Please visit the example project https://gitlab.com/barcos.co/gocore-example
