@@ -1,7 +1,6 @@
 # Go Core - OAuth2 🛡️🔐 Core Server
-Add `OAuth2` functionality to your project with this pkg written in Golang
-</br>
-It just implements the 4.3 Resource Owner Password Credentials Grant</br>
+Add `OAuth2` functionality to your project with this pkg written in Golang<br/>
+It just implements the 4.3 Resource Owner Password Credentials Grant<br/>
 https://datatracker.ietf.org/doc/html/rfc6749#section-4.3
 
 The project makes use of following dependencies
