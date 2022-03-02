@@ -259,6 +259,8 @@ func (controller *AuthController) ValidateToken(ctx *gin.Context) {
 	if controller != nil && controller.GetAuthService() != nil {
 		controller.GetAuthService().ValidateToken(ctx)
 		// if token not valid the req aborts
-		ctx.JSON(http.StatusOK, gin.H{"token_valid": true})
+		if !ctx.IsAborted() {
+			ctx.JSON(http.StatusOK, gin.H{"token_valid": true})
+		}
 	}
 }
