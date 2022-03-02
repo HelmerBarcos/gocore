@@ -26,6 +26,7 @@ const AccessTokenDefaultDuration = 5 * time.Minute
 const AccessTokenDefaultDurationDEBUGMode = 5 * time.Hour
 const NonAuthTokenDefaultDuration = 48 * time.Hour
 const DefaultRefreshTokenRemainingTime = 24 * time.Hour
+const one_second = 1 * time.Second
 
 var AuthJWTSecretBytes = []byte(os.Getenv(constants.AUTH_JWT_SECRET_ENV))
 var SigningMethod SigningMethodType = jwt.SigningMethodHS256
@@ -53,7 +54,7 @@ func NewRefreshJWT(userID string, email string) (string, error) {
 // NewNonAuthJWT
 func NewNonAuthJWT(email string) (string, error) {
 	// Define token expiration time
-	now := time.Now()
+	now := time.Now().Add(one_second)
 	expirationTime := now.Add(NonAuthTokenDefaultDuration)
 	// expirationTime := time.Now().Add(5 * time.Second)
 
@@ -103,7 +104,7 @@ func customKeyFunc(token *jwt.Token) (interface{}, error) {
 
 func GetRegisteredClaims(userID string, duration ...time.Duration) jwt.RegisteredClaims {
 	jwtDuration := AccessTokenDefaultDuration
-	now := time.Now()
+	now := time.Now().Add(one_second)
 
 	issuer := system.GetSystemConfigs().GetAppName()
 	if issuer == "" {

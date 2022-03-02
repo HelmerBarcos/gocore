@@ -132,7 +132,7 @@ func (service *AuthService) VerifyUserEmail(payload request.AuthVerficationPaylo
 		return someErr
 	}
 
-	if user.CreatedAt.After(claims.IssuedAt.Time) || claims.Email != user.GetEmail() {
+	if user.CreatedAt.Local().After(claims.IssuedAt.Local()) || claims.Email != user.GetEmail() {
 		someErr.SetJWTInvalid()
 		return someErr
 	}
