@@ -22,7 +22,7 @@ You could see an example how to add the code to your Golang project - Please vis
 ## Tagging a Version
 1. list all tags -> `git tag -n`
 2. delete tag `git tag -d tag_name`
-3. `git tag vx.x.x` example `export V=v0.0.34 && git tag $V && git push origin $V`
+3. `git tag vx.x.x` example `export V=v0.0.35 && git tag $V && git push origin $V`
 - https://blog.golang.org/publishing-go-modules^
 - https://blog.golang.org/v2-go-modules
 

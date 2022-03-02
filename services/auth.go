@@ -50,12 +50,13 @@ func (service *AuthService) RegisterUserByEmail(payload request.AuthRegisterPayl
 			return nil, someErr
 		}
 
-		verificationLink := service.newVerificationLink(user.GetEmail())
-		mesagingPayload := *factory.NewRegisterMessagingPayload(user, verificationLink)
 		userId, someErr = controller.GetAuthRepository().AddUser(user)
 		if !someErr.IsNilError() {
 			return nil, someErr
 		}
+
+		verificationLink := service.newVerificationLink(user.GetEmail())
+		mesagingPayload := *factory.NewRegisterMessagingPayload(user, verificationLink)
 
 		if controller.HasAuthMessagingService() {
 			_, someErr = controller.GetAuthMessagingService().SendVerifyEmail(mesagingPayload)
