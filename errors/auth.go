@@ -8,6 +8,7 @@ import (
 const (
 	// AuthNeededErr            = errors.Code("AUTH_NEEDED")
 	JWTExpiredErr            = Code("JWT_EXPIRED")
+	JWTInvalidErr            = Code("JWT_INVALID")
 	UserDontExistErr         = Code("USER_DONT_EXIST")
 	RegisteredEmailErr       = Code("REGISTERED_EMAIL")
 	EmailValidationNeededErr = Code("EMAIL_VALIDATION_NEEDED")
@@ -53,4 +54,10 @@ func (e *Error) SetEmailValidationNeededError() {
 func (e *Error) SetJWTExpiredError() {
 	e.SetUnauthorized()
 	e.ErrorCode = JWTExpiredErr
+}
+
+// SetEmailValidationNeededError function for 401 HTTP error code
+func (e *Error) SetJWTInvalid() {
+	e.SetForbidden()
+	e.ErrorCode = JWTInvalidErr
 }

@@ -131,6 +131,11 @@ func (service *AuthService) VerifyUserEmail(payload request.AuthVerficationPaylo
 		return someErr
 	}
 
+	if user.CreatedAt.After(claims.IssuedAt.Time) || claims.Email != user.GetEmail() {
+		someErr.SetJWTInvalid()
+		return someErr
+	}
+
 	updateData, someErr := helpers.FlatObject(factory.NewEmptyVerifiedUser())
 	if !someErr.IsNilError() {
 		return someErr
