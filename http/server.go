@@ -86,7 +86,7 @@ func (s *Server) AddRouter(r *Router) *Server {
 	var handlers []gin.HandlerFunc
 
 	if r.AuthRequired {
-		handlers = append(handlers, services.Authenticate())
+		handlers = append(handlers, services.AuthenticateRequest)
 	}
 
 	// if r.APIKeyRequired {

@@ -25,11 +25,12 @@ type AuthController struct {
 	authService          interfaces.IAuthService
 	authMessagingService interfaces.IAuthMessagingService
 
-	apiRoot           string
-	tokenPath         string
-	registrationPath  string
-	verifyAccountPath string
-	resetPasswordPath string
+	apiRoot             string
+	tokenPath           string
+	registrationPath    string
+	verifyAccountPath   string
+	resetPasswordPath   string
+	validationTokenPath string
 }
 
 // NewAuthController
@@ -104,6 +105,14 @@ func (controller *AuthController) SetResetPasswordPath(resetPasswordPath string)
 
 func (controller *AuthController) GetResetPasswordPath() string {
 	return controller.resetPasswordPath
+}
+
+func (controller *AuthController) SetValidationTokenPath(validationTokenPath string) {
+	controller.validationTokenPath = validationTokenPath
+}
+
+func (controller *AuthController) GetValidationTokenPath() string {
+	return controller.validationTokenPath
 }
 
 func (controller *AuthController) SetApiRoot(apiRoot string) {
@@ -244,4 +253,12 @@ func (controller *AuthController) ResetPassword(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"status": "ok"})
+}
+
+func (controller *AuthController) ValidateToken(ctx *gin.Context) {
+	if controller != nil && controller.GetAuthService() != nil {
+		controller.GetAuthService().ValidateToken(ctx)
+		// if token not valid the req aborts
+		ctx.JSON(ctx.Request.Response.StatusCode, gin.H{"token_valid": true})
+	}
 }

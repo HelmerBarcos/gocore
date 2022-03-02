@@ -1,6 +1,7 @@
 package interfaces
 
 import (
+	"github.com/gin-gonic/gin"
 	"gitlab.com/barcos.co/gocore/errors"
 	"gitlab.com/barcos.co/gocore/models"
 	"gitlab.com/barcos.co/gocore/models/request"
@@ -27,6 +28,9 @@ type IAuthController interface {
 
 	SetResetPasswordPath(resetPasswordPath string)
 	GetResetPasswordPath() string
+
+	SetValidationTokenPath(validationPath string)
+	GetValidationTokenPath() string
 
 	SetApiRoot(apiRoot string)
 	GetApiRoot() string
@@ -58,6 +62,8 @@ type IAuthService interface {
 	// on that link he could create another password
 	SendResetPasswordEmail(email string) errors.Error                 // -> send email for restet
 	ResetPassword(payload request.AuthResetPasswordJSON) errors.Error // verify token and so change pwd
+
+	ValidateToken(ctx *gin.Context) // verify token and so change pwd
 
 	IAbstractService
 }

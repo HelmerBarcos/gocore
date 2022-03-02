@@ -317,28 +317,6 @@ func (service *AuthService) ResetPassword(payload request.AuthResetPasswordJSON)
 	return someErr.SetNilError()
 }
 
-func (service *AuthService) newVerificationLink(email string) string {
-	controller := service.GetAuthController()
-	jwt, _ := helpers.NewNonAuthJWT(email)
-
-	verifyPath := controller.GetVerifyAccountPath()
-	baseURL := helpers.NewAppURL().FrontendURL + controller.GetApiRoot()
-	verificationLink := fmt.Sprintf("%s%s?%s=%s", baseURL, verifyPath, constants.VerificationTokenParam, jwt)
-	return verificationLink
-}
-
-func (service *AuthService) newResetPasswordLink(email string) string {
-	controller := service.GetAuthController()
-	jwt, _ := helpers.NewNonAuthJWT(email)
-
-	path := controller.GetResetPasswordPath()
-	baseURL := helpers.NewAppURL().FrontendURL + controller.GetApiRoot()
-	verificationStr := constants.VerificationTokenParam + "=" + jwt
-	emailStr := constants.EmailParam + "=" + email
-	verificationLink := fmt.Sprintf("%s%s?%s&%s", baseURL, path, verificationStr, emailStr)
-	return verificationLink
-}
-
 // ValidateAPIKey func
 func (s *AuthService) ValidateAPIKey(knowAPIKeys []string) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -370,48 +348,50 @@ func (s *AuthService) ValidateAPIKey(knowAPIKeys []string) gin.HandlerFunc {
 	}
 }
 
+func (service *AuthService) ValidateToken(ctx *gin.Context) {
+	AuthenticateRequest(ctx)
+}
+
 // Authenticate auth an endpoint
-func Authenticate() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		var someErr errors.Error
-		someErr.SetUnauthorized()
+func AuthenticateRequest(ctx *gin.Context) {
+	var someErr errors.Error
+	someErr.SetUnauthorized()
 
-		// Fetch token from the headers
-		requiredToken := c.GetHeader(constants.AuthorizationHeader)
-		if len(requiredToken) == 0 {
-			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
-			return
-		}
-
-		splittedToken := strings.SplitN(requiredToken, " ", 2)
-		if len(splittedToken) != 2 || strings.ToLower(splittedToken[0]) != "bearer" {
-			someErr.SetUnauthorized(fmt.Errorf("wrong bearer token format on Authorization Header"))
-			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
-			return
-		}
-
-		// Get email from encoded token
-		jwtToken, claims, err := helpers.DecodeJWT(splittedToken[1], false)
-		if err != nil {
-			someErr.SetUnauthorized(err)
-			c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
-			return
-		}
-
-		// TODO
-		// if _, err := helpers.VerifyObjectIDs(claims.Subject); !err.IsNilError() {
-		// 	c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
-		// 	return
-		// }
-
-		// Set the User variable so that we can easily retrieve from other middlewares
-		// c.Set("User", result)
-		c.Set(constants.ReqJWTKey, jwtToken)
-		c.Set(constants.ReqClaimsKey, claims)
-
-		// Call the next middlware
-		c.Next()
+	// Fetch token from the headers
+	requiredToken := ctx.GetHeader(constants.AuthorizationHeader)
+	if len(requiredToken) == 0 {
+		ctx.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
+		return
 	}
+
+	splittedToken := strings.SplitN(requiredToken, " ", 2)
+	if len(splittedToken) != 2 || strings.ToLower(splittedToken[0]) != "bearer" {
+		someErr.SetUnauthorized(fmt.Errorf("wrong bearer token format on Authorization Header"))
+		ctx.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	// Get email from encoded token
+	jwtToken, claims, err := helpers.DecodeJWT(splittedToken[1], false)
+	if err != nil {
+		someErr.SetUnauthorized(err)
+		ctx.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	// TODO
+	// if _, err := helpers.VerifyObjectIDs(claims.Subject); !err.IsNilError() {
+	// 	c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
+	// 	return
+	// }
+
+	// Set the User variable so that we can easily retrieve from other middlewares
+	// c.Set("User", result)
+	ctx.Set(constants.ReqJWTKey, jwtToken)
+	ctx.Set(constants.ReqClaimsKey, claims)
+
+	// Call the next middlware
+	ctx.Next()
 }
 
 func isKnowAPIKey(knowKeys []string, apiKey string) bool {
@@ -421,4 +401,26 @@ func isKnowAPIKey(knowKeys []string, apiKey string) bool {
 		}
 	}
 	return false
+}
+
+func (service *AuthService) newVerificationLink(email string) string {
+	controller := service.GetAuthController()
+	jwt, _ := helpers.NewNonAuthJWT(email)
+
+	verifyPath := controller.GetVerifyAccountPath()
+	baseURL := helpers.NewAppURL().FrontendURL + controller.GetApiRoot()
+	verificationLink := fmt.Sprintf("%s%s?%s=%s", baseURL, verifyPath, constants.VerificationTokenParam, jwt)
+	return verificationLink
+}
+
+func (service *AuthService) newResetPasswordLink(email string) string {
+	controller := service.GetAuthController()
+	jwt, _ := helpers.NewNonAuthJWT(email)
+
+	path := controller.GetResetPasswordPath()
+	baseURL := helpers.NewAppURL().FrontendURL + controller.GetApiRoot()
+	verificationStr := constants.VerificationTokenParam + "=" + jwt
+	emailStr := constants.EmailParam + "=" + email
+	verificationLink := fmt.Sprintf("%s%s?%s&%s", baseURL, path, verificationStr, emailStr)
+	return verificationLink
 }
