@@ -53,7 +53,8 @@ func NewRefreshJWT(userID string, email string) (string, error) {
 // NewNonAuthJWT
 func NewNonAuthJWT(email string) (string, error) {
 	// Define token expiration time
-	expirationTime := time.Now().Add(NonAuthTokenDefaultDuration)
+	now := time.Now()
+	expirationTime := now.Add(NonAuthTokenDefaultDuration)
 	// expirationTime := time.Now().Add(5 * time.Second)
 
 	// Define the payload and exp time
@@ -61,6 +62,7 @@ func NewNonAuthJWT(email string) (string, error) {
 		Email: email,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(expirationTime),
+			IssuedAt:  jwt.NewNumericDate(now),
 		},
 	}
 
