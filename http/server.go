@@ -57,12 +57,22 @@ func (s *Server) Start() {
 
 	helpers.RegisterCustomsValidators()
 
+	corsConfig := cors.DefaultConfig()
+
 	if system.GetSystemConfigs().IsDebugMode() {
-		s.ginEngine.Use(cors.Default())
+		corsConfig.AllowAllOrigins = true
+		corsConfig.AllowHeaders = append(
+			corsConfig.AllowHeaders,
+			constants.AuthorizationHeader,
+			constants.APIKeyHeader,
+			constants.AuthorizationAccessTokenHeader,
+			constants.AuthorizationRefresTokenHeader,
+		)
+		s.ginEngine.Use(cors.New(corsConfig))
 	} else {
 		frontend := system.GetSystemConfigs().GetFrontendDomain()
-		corsConfig := cors.DefaultConfig()
 		corsConfig.AllowOrigins = []string{frontend}
+		corsConfig.AllowAllOrigins = false
 		s.ginEngine.Use(cors.New(corsConfig))
 	}
 
