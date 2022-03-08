@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"gitlab.com/barcos.co/gocore/constants"
 	"gitlab.com/barcos.co/gocore/helpers"
@@ -55,6 +56,15 @@ func (s *Server) SetSystemConfig(systemConfig system.SystemConfig) *Server {
 func (s *Server) Start() {
 
 	helpers.RegisterCustomsValidators()
+
+	if system.GetSystemConfigs().IsDebugMode() {
+		s.ginEngine.Use(cors.Default())
+	} else {
+		frontend := system.GetSystemConfigs().GetFrontendDomain()
+		corsConfig := cors.DefaultConfig()
+		corsConfig.AllowOrigins = []string{frontend}
+		s.ginEngine.Use(cors.New(corsConfig))
+	}
 
 	for _, router := range s.routers {
 
