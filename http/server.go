@@ -70,7 +70,7 @@ func (s *Server) Start() {
 		)
 		s.ginEngine.Use(cors.New(corsConfig))
 	} else {
-		frontend := system.GetSystemConfigs().GetFrontendDomain()
+		frontend := helpers.NewAppURL().FrontendURL
 		corsConfig.AllowOrigins = []string{frontend}
 		corsConfig.AllowAllOrigins = false
 		s.ginEngine.Use(cors.New(corsConfig))

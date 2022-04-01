@@ -22,9 +22,7 @@ func NewAppURL() AppURL {
 	portTmp := system.GetSystemConfigs().GetPort()
 	domain := system.GetSystemConfigs().GetDomain()
 
-	frontendPort := ""
-	frontendPortTmp := system.GetSystemConfigs().GetFrontendPort()
-	frontendDomain := system.GetSystemConfigs().GetFrontendDomain()
+	frontendURL := system.GetSystemConfigs().GetFrontendURL()
 	isDebug := system.GetSystemConfigs().IsDebugMode()
 
 	localIp := GetOutboundIP()
@@ -34,17 +32,11 @@ func NewAppURL() AppURL {
 		if domain == "localhost" || domain == "" {
 			domain = localIp.String()
 		}
-
-		if frontendDomain == "localhost" || frontendDomain == "" {
-			frontendDomain = localIp.String()
-		}
-
 		port = ":" + portTmp
-		frontendPort = ":" + frontendPortTmp
 	}
 
 	url.APIURL = fmt.Sprintf("%s%s%s", protocol, domain, port)
-	url.FrontendURL = fmt.Sprintf("%s%s%s", protocol, frontendDomain, frontendPort)
+	url.FrontendURL = frontendURL
 	return url
 }
 

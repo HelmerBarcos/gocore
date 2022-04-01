@@ -2,7 +2,6 @@ package system
 
 import (
 	"fmt"
-	"log"
 	"os"
 	"strconv"
 
@@ -14,13 +13,12 @@ import (
 var systemConfigs *SystemConfig
 
 type SystemConfig struct {
-	appName        string
-	appMode        string
-	serverPort     string
-	frontendPort   string
-	domain         string
-	frontendDomain string
-	knownAPIKeys   []string
+	appName      string
+	appMode      string
+	serverPort   string
+	domain       string
+	frontendURL  string
+	knownAPIKeys []string
 }
 
 func GetSystemConfigs() *SystemConfig {
@@ -37,8 +35,7 @@ func (s *SystemConfig) display() {
 	logger.FLogInfof(gin.DefaultWriter, prefix, "AppMode          \t\t --> %s \n", s.appMode)
 	logger.FLogInfof(gin.DefaultWriter, prefix, "ServerPort       \t\t --> %s \n", s.GetPort())
 	logger.FLogInfof(gin.DefaultWriter, prefix, "Domain           \t\t --> %s \n", s.GetDomain())
-	logger.FLogInfof(gin.DefaultWriter, prefix, "FrontendPort     \t\t --> %s \n", s.GetFrontendPort())
-	logger.FLogInfof(gin.DefaultWriter, prefix, "FrontendDomain   \t\t --> %s \n", s.GetFrontendDomain())
+	logger.FLogInfof(gin.DefaultWriter, prefix, "FrontendURL   \t\t --> %s \n", s.GetFrontendURL())
 
 	// logger.FLogInfof(gin.DefaultWriter, prefix, "ServiceURL   \t\t --> %s \n\n", s.GetServiceURL())
 }
@@ -48,9 +45,8 @@ func readSystemConfigs() {
 		newSystemConfigs()
 	}
 	systemConfigs.setPort(readPort())
-	systemConfigs.setFrontendPort(readFrontendPort())
 	systemConfigs.setDomain(readDomain())
-	systemConfigs.setFrontendDomain(readFrontendDomain())
+	systemConfigs.setFrontendURL(readFrontendURL())
 	systemConfigs.SetAppName(readAppName())
 	systemConfigs.setAppMode(readAppMode())
 }
@@ -73,14 +69,6 @@ func readPort() int {
 	return readHttpPort()
 }
 
-func readFrontendPort() int {
-	port, err := strconv.Atoi(os.Getenv(constants.FRONTEND_PORT_ENV))
-	if err != nil {
-		log.Fatal(fmt.Sprintf("%s couldnt be parsed", constants.FRONTEND_PORT_ENV))
-	}
-	return port
-}
-
 func readHttpPort() int {
 	port, err := strconv.Atoi(os.Getenv(constants.HTTP_PORT_ENV))
 	if err != nil {
@@ -96,15 +84,6 @@ func (s *SystemConfig) setPort(port int) *SystemConfig {
 
 func (s *SystemConfig) GetPort() string {
 	return s.serverPort
-}
-
-func (s *SystemConfig) setFrontendPort(port int) *SystemConfig {
-	s.frontendPort = fmt.Sprintf("%d", port)
-	return s
-}
-
-func (s *SystemConfig) GetFrontendPort() string {
-	return s.frontendPort
 }
 
 func readDomain() string {
@@ -124,21 +103,21 @@ func (s *SystemConfig) GetDomain() string {
 	return s.domain
 }
 
-func readFrontendDomain() string {
-	domain := os.Getenv(constants.FRONTEND_DOMAIN_ENV)
-	if domain == "" {
-		domain = "localhost"
+func readFrontendURL() string {
+	url := os.Getenv(constants.FRONTEND_URL_ENV)
+	if url == "" {
+		url = "localhost"
 	}
-	return domain
+	return url
 }
 
-func (s *SystemConfig) setFrontendDomain(domain string) *SystemConfig {
-	s.frontendDomain = domain
+func (s *SystemConfig) setFrontendURL(url string) *SystemConfig {
+	s.frontendURL = url
 	return s
 }
 
-func (s *SystemConfig) GetFrontendDomain() string {
-	return s.frontendDomain
+func (s *SystemConfig) GetFrontendURL() string {
+	return s.frontendURL
 }
 
 func readAppName() string {

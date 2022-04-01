@@ -66,6 +66,7 @@ func (service *AuthService) RegisterUserByEmail(payload request.AuthRegisterPayl
 		}
 
 		if !someErr.IsNilError() {
+			controller.GetAuthRepository().DeleteUser(user.GetEmail())
 			return nil, someErr
 		}
 
@@ -247,6 +248,8 @@ func (service *AuthService) SendResetPasswordEmail(email string) errors.Error {
 				return someErr
 			}
 
+			// TODO send email notifying the pwd change
+
 			someErr.SetNilError()
 		} else {
 			logger.SLogInfof(service.GetName(), "No messaging service provided")
@@ -313,6 +316,8 @@ func (service *AuthService) ResetPassword(payload request.AuthResetPasswordJSON)
 	if !someErr.IsNilError() {
 		return someErr
 	}
+
+	// TODO send email notifying the pwd change
 
 	return someErr.SetNilError()
 }
