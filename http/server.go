@@ -61,20 +61,21 @@ func (s *Server) Start() {
 
 	if system.GetSystemConfigs().IsDebugMode() {
 		corsConfig.AllowAllOrigins = true
-		corsConfig.AllowHeaders = append(
-			corsConfig.AllowHeaders,
-			constants.AuthorizationHeader,
-			constants.APIKeyHeader,
-			constants.AuthorizationAccessTokenHeader,
-			constants.AuthorizationRefresTokenHeader,
-		)
-		s.ginEngine.Use(cors.New(corsConfig))
 	} else {
 		frontend := helpers.NewAppURL().FrontendURL
 		corsConfig.AllowOrigins = []string{frontend}
 		corsConfig.AllowAllOrigins = false
-		s.ginEngine.Use(cors.New(corsConfig))
 	}
+
+	corsConfig.AllowHeaders = append(
+		corsConfig.AllowHeaders,
+		constants.AuthorizationHeader,
+		constants.APIKeyHeader,
+		constants.AuthorizationAccessTokenHeader,
+		constants.AuthorizationRefresTokenHeader,
+	)
+
+	s.ginEngine.Use(cors.New(corsConfig))
 
 	for _, router := range s.routers {
 
