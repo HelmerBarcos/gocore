@@ -29,31 +29,18 @@ type IAuthController interface {
 	IAbstractAuthController
 }
 
-type IAbstractAuthController interface {
-	SetRegistrationPath(registrationPath string)
-	GetRegistrationPath() string
-	SetValidationTokenPath(validationPath string)
-	GetValidationTokenPath() string
-	SetApiRoot(apiRoot string)
-	GetApiRoot() string
-}
-
 type IAuthRepository interface {
-	GetAuthController() IAuthController
-	SetAuthController(controller IAuthController)
-
 	FindUser(email string) (*models.User, errors.Error)
 	UpdateUser(email string, data UpdateData) (*models.User, errors.Error)
 	VerifyUser(email string) (bool, errors.Error)
 	AddUser(user *models.User) (string, errors.Error)
 	DeleteUser(email string) (bool, errors.Error)
+
+	IAuthControllerRef
 	IAbstractRepository
 }
 
 type IAuthService interface {
-	GetAuthController() IAuthController
-	SetAuthController(controller IAuthController)
-
 	RegisterUserByEmail(payload request.AuthRegisterPayload) (*models.User, errors.Error)
 	VerifyUserEmail(payload request.AuthVerficationPayload) errors.Error
 
@@ -67,15 +54,27 @@ type IAuthService interface {
 
 	ValidateToken(ctx *gin.Context) // verify token and so change pwd
 
+	IAuthControllerRef
 	IAbstractService
 }
 
 type IAuthMessagingService interface {
-	GetAuthController() IAuthController
-	SetAuthController(controller IAuthController)
-
 	SendVerifyEmail(payload request.AuthRegisterMessagingPayload) (bool, errors.Error)
 	SendResetPasswordEmail(payload request.AuthResetPasswordEmailMessagingPayload) (bool, errors.Error)
 
+	IAuthControllerRef
 	IAbstractMessagingService
+}
+
+type IAuthControllerRef interface {
+	GetAuthController() IAuthController
+	SetAuthController(controller IAuthController)
+}
+
+type IAbstractAuthController interface {
+	SetRegistrationPath(registrationPath string)
+	GetRegistrationPath() string
+	SetValidationTokenPath(validationPath string)
+	GetValidationTokenPath() string
+	IAbstractController
 }

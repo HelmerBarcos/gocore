@@ -27,39 +27,35 @@ type IOTPAuthController interface {
 }
 
 type IOTPAuthRepository interface {
-	GetOTPAuthController() IOTPAuthController
-	SetOTPAuthController(controller IOTPAuthController)
-
 	FindUser(email string) (*models.User, errors.Error)
 	UpdateUser(email string, data UpdateData) (*models.User, errors.Error)
 	VerifyUser(email string) (bool, errors.Error)
 	AddUser(user *models.User) (string, errors.Error)
 	DeleteUser(email string) (bool, errors.Error)
+
+	IOTPAuthControllerRef
 	IAbstractRepository
 }
 
 type IOTPAuthService interface {
-	GetOTPAuthController() IOTPAuthController
-	SetOTPAuthController(controller IOTPAuthController)
-
 	Login(email string) errors.Error
 	RegisterUserByEmail(payload request.OTPAuthRegisterPayload) (*models.User, errors.Error)
 	AuthenticateUser(payload request.OTPAuthPayload) (*request.AuthToken, errors.Error)
-	// VerifyOTPToken(payload request.OTPAuthPayload) (*models.User, *helpers.JWTClaims, errors.Error)
 
 	ValidateToken(ctx *gin.Context) // verify token and so change pwd
 
+	IOTPAuthControllerRef
 	IAbstractService
 }
 
 type IOTPAuthMessagingService interface {
-	GetOTPAuthController() IOTPAuthController
-	SetOTPAuthController(controller IOTPAuthController)
-
 	SendOTPLoginEmail(payload request.OTPAuthLoginMessagingPayload) (bool, errors.Error)
 
-	// SendVerifyEmail(payload request.AuthRegisterMessagingPayload) (bool, errors.Error)
-	// SendResetPasswordEmail(payload request.AuthResetPasswordEmailMessagingPayload) (bool, errors.Error)
-
+	IOTPAuthControllerRef
 	IAbstractMessagingService
+}
+
+type IOTPAuthControllerRef interface {
+	GetOTPAuthController() IOTPAuthController
+	SetOTPAuthController(controller IOTPAuthController)
 }
