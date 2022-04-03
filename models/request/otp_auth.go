@@ -13,7 +13,10 @@ type OTPAuthRegisterPayload struct {
 	Gender         constants.UserGender `json:"gender" binding:"required,gocoreGender"`
 	DocumentNumber string               `json:"document_number,omitempty" binding:"required,min=2,max=100"`
 	// UserGroups []string               `json:"document_number,omitempty" binding:"required,min=2,max=100"`
+}
 
+type OTPAuthLoginPayload struct {
+	Email string `json:"email" binding:"required,email"`
 }
 
 type OTPAuthLoginMessagingPayload struct {

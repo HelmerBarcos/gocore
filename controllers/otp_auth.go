@@ -124,7 +124,22 @@ func (controller *OTPAuthController) Register(ctx *gin.Context) {
 }
 
 func (controller *OTPAuthController) Login(ctx *gin.Context) {
+	var someErr errors.Error
+	var jsonReq request.OTPAuthLoginPayload
 
+	if err := ctx.ShouldBindJSON(&jsonReq); err != nil {
+		someErr = errors.NewBindingTypeError(err)
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	someErr = controller.GetOTPAuthService().Login(jsonReq.Email)
+	if !someErr.IsNilError() {
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"sent": true})
 }
 
 func (controller *OTPAuthController) VerifyOTP(ctx *gin.Context) {
