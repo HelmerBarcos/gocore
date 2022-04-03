@@ -24,6 +24,9 @@ type IOTPAuthController interface {
 
 	SetLoginPath(loginPath string)
 	GetLoginPath() string
+
+	SetVerifyOTP(verifyOTPPath string)
+	GetVerifyOTPPath() string
 }
 
 type IOTPAuthRepository interface {

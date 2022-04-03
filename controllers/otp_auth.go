@@ -19,7 +19,7 @@ type OTPAuthController struct {
 	apiRoot          string
 	loginPath        string
 	registrationPath string
-	// verifyAccountPath   string
+	verifyOTPPath    string
 	// resetPasswordPath   string
 	// validationTokenPath string
 }
@@ -90,6 +90,14 @@ func (controller *OTPAuthController) GetLoginPath() string {
 	return controller.loginPath
 }
 
+func (controller *OTPAuthController) SetVerifyOTP(verifyOTPPath string) {
+	controller.verifyOTPPath = verifyOTPPath
+}
+
+func (controller *OTPAuthController) GetVerifyOTPPath() string {
+	return controller.verifyOTPPath
+}
+
 func (controller *OTPAuthController) Register(ctx *gin.Context) {
 	var someErr errors.Error
 	var user *models.User
@@ -113,4 +121,12 @@ func (controller *OTPAuthController) Register(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusCreated, factory.NewRegisterResponse(user))
+}
+
+func (controller *OTPAuthController) Login(ctx *gin.Context) {
+
+}
+
+func (controller *OTPAuthController) VerifyOTP(ctx *gin.Context) {
+
 }

@@ -18,7 +18,7 @@ type User struct {
 	State               constants.UserState  `bson:"state,omitempty" json:"state,omitempty"`
 	Gender              constants.UserGender `bson:"gender,omitempty" json:"gender,omitempty"`
 	DocumentNumber      string               `bson:"document_number,omitempty" json:"document_number,omitempty"`
-	UserGroups          []string             `bjson:"user_groups,omitempty" json:"user_groups,omitempty"`
+	UserGroups          []string             `bson:"user_groups,omitempty" json:"user_groups,omitempty"`
 }
 
 func (user *User) GetID() string {
