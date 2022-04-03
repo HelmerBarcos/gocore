@@ -114,11 +114,6 @@ func (service *OTPAuthService) AuthenticateUser(payload request.OTPAuthPayload) 
 		return nil, someErr
 	}
 
-	if !user.IsVerified() {
-		someErr.SetEmailValidationNeededError()
-		return nil, someErr
-	}
-
 	accessToken, expiresIn, err = helpers.NewAccessJWT(factory.NewJWTClaims(user))
 	if err != nil {
 		someErr.SetInternalServerError(err)
