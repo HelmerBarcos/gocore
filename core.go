@@ -43,6 +43,17 @@ func NewAuthController(
 	return controllers.NewAuthController(authRepository, authService, authMessagingService)
 }
 
+func NewOTPAuthController(
+	authRepository interfaces.IOTPAuthRepository,
+	authService interfaces.IOTPAuthService,
+	authMessagingService interfaces.IOTPAuthMessagingService) *controllers.OTPAuthController {
+	return controllers.NewOTPAuthController(authRepository, authService, authMessagingService)
+}
+
 func NewAuthService() *services.AuthService {
 	return services.NewAuthService()
+}
+
+func NewOTPAuthService() *services.OTPAuthService {
+	return services.NewOTPAuthService()
 }

@@ -106,7 +106,7 @@ func (service *OTPAuthService) VerifyOTPToken(payload request.OTPAuthPayload) er
 	var user *models.User
 	controller := service.GetOTPAuthController()
 
-	_, claims, err := helpers.DecodeJWT(payload.OPTToken, false)
+	_, claims, err := helpers.DecodeJWT(payload.OTPToken, false)
 	user, someErr = controller.GetOTPAuthRepository().FindUser(claims.Email)
 
 	if !someErr.IsNilError() {
