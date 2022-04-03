@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v4"
 	"gitlab.com/barcos.co/gocore/constants"
 	"gitlab.com/barcos.co/gocore/errors"
@@ -180,6 +181,10 @@ func (service *OTPAuthService) VerifyOTPToken(payload request.OTPAuthPayload) (*
 	}
 
 	return user, claims, someErr.SetNilError()
+}
+
+func (service *OTPAuthService) ValidateToken(ctx *gin.Context) {
+	AuthenticateRequest(ctx)
 }
 
 func (service *OTPAuthService) newOTPLoginLink(email string, priviliged bool) string {

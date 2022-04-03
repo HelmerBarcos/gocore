@@ -1,8 +1,8 @@
 package interfaces
 
 import (
+	"github.com/gin-gonic/gin"
 	"gitlab.com/barcos.co/gocore/errors"
-	"gitlab.com/barcos.co/gocore/helpers"
 	"gitlab.com/barcos.co/gocore/models"
 	"gitlab.com/barcos.co/gocore/models/request"
 )
@@ -17,17 +17,13 @@ type IOTPAuthController interface {
 	HasOTPAuthMessagingService() bool
 	GetOTPAuthMessagingService() IOTPAuthMessagingService
 
-	SetApiRoot(apiRoot string)
-	GetApiRoot() string
-
-	SetRegistrationPath(registrationPath string)
-	GetRegistrationPath() string
-
 	SetLoginPath(loginPath string)
 	GetLoginPath() string
 
-	SetVerifyOTP(verifyOTPPath string)
-	GetVerifyOTPPath() string
+	IAbstractAuthController
+
+	// SetVerifyOTP(verifyOTPPath string)
+	// GetVerifyOTPPath() string
 }
 
 type IOTPAuthRepository interface {
@@ -49,7 +45,10 @@ type IOTPAuthService interface {
 	Login(email string) errors.Error
 	RegisterUserByEmail(payload request.OTPAuthRegisterPayload) (*models.User, errors.Error)
 	AuthenticateUser(payload request.OTPAuthPayload) (*request.AuthToken, errors.Error)
-	VerifyOTPToken(payload request.OTPAuthPayload) (*models.User, *helpers.JWTClaims, errors.Error)
+	// VerifyOTPToken(payload request.OTPAuthPayload) (*models.User, *helpers.JWTClaims, errors.Error)
+
+	ValidateToken(ctx *gin.Context) // verify token and so change pwd
+
 	IAbstractService
 }
 

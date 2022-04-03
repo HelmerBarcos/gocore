@@ -20,18 +20,20 @@ type IAuthController interface {
 	SetTokenPath(tokenPath string)
 	GetTokenPath() string
 
-	SetRegistrationPath(registrationPath string)
-	GetRegistrationPath() string
-
 	SetVerifyAccountPath(verifyAccountPath string)
 	GetVerifyAccountPath() string
 
 	SetResetPasswordPath(resetPasswordPath string)
 	GetResetPasswordPath() string
 
+	IAbstractAuthController
+}
+
+type IAbstractAuthController interface {
+	SetRegistrationPath(registrationPath string)
+	GetRegistrationPath() string
 	SetValidationTokenPath(validationPath string)
 	GetValidationTokenPath() string
-
 	SetApiRoot(apiRoot string)
 	GetApiRoot() string
 }

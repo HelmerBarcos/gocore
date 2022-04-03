@@ -17,12 +17,12 @@ type OTPAuthController struct {
 	authService          interfaces.IOTPAuthService
 	authMessagingService interfaces.IOTPAuthMessagingService
 
-	apiRoot          string
-	loginPath        string
-	registrationPath string
-	verifyOTPPath    string
+	apiRoot             string
+	loginPath           string
+	registrationPath    string
+	validationTokenPath string
+	// verifyOTPPath    string
 	// resetPasswordPath   string
-	// validationTokenPath string
 }
 
 // NewOTPAuthController
@@ -91,13 +91,21 @@ func (controller *OTPAuthController) GetLoginPath() string {
 	return controller.loginPath
 }
 
-func (controller *OTPAuthController) SetVerifyOTP(verifyOTPPath string) {
-	controller.verifyOTPPath = verifyOTPPath
+func (controller *OTPAuthController) SetValidationTokenPath(validationTokenPath string) {
+	controller.validationTokenPath = validationTokenPath
 }
 
-func (controller *OTPAuthController) GetVerifyOTPPath() string {
-	return controller.verifyOTPPath
+func (controller *OTPAuthController) GetValidationTokenPath() string {
+	return controller.validationTokenPath
 }
+
+// func (controller *OTPAuthController) SetVerifyOTP(verifyOTPPath string) {
+// 	controller.verifyOTPPath = verifyOTPPath
+// }
+
+// func (controller *OTPAuthController) GetVerifyOTPPath() string {
+// 	return controller.verifyOTPPath
+// }
 
 func (controller *OTPAuthController) Register(ctx *gin.Context) {
 	var someErr errors.Error
@@ -173,6 +181,12 @@ func (controller *OTPAuthController) Token(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, jsonRes)
 }
 
-func (controller *OTPAuthController) VerifyOTP(ctx *gin.Context) {
-
+func (controller *OTPAuthController) ValidateToken(ctx *gin.Context) {
+	if controller != nil && controller.GetOTPAuthService() != nil {
+		controller.GetOTPAuthService().ValidateToken(ctx)
+		// if token not valid the req aborts
+		if !ctx.IsAborted() {
+			ctx.JSON(http.StatusOK, gin.H{"token_valid": true})
+		}
+	}
 }
