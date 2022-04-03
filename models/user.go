@@ -1,6 +1,7 @@
 package models
 
 import (
+	"fmt"
 	"time"
 
 	"gitlab.com/barcos.co/gocore/constants"
@@ -16,6 +17,8 @@ type User struct {
 	PasswordLastResetAt *time.Time           `bson:"password_reset_at,omitempty" json:"password_reset_at,omitempty"`
 	State               constants.UserState  `bson:"state,omitempty" json:"state,omitempty"`
 	Gender              constants.UserGender `bson:"gender,omitempty" json:"gender,omitempty"`
+	DocumentNumber      string               `bson:"document_number,omitempty" json:"document_number,omitempty"`
+	UserGroups          []string             `bjson:"user_groups,omitempty" json:"user_groups,omitempty"`
 }
 
 func (user *User) GetID() string {
@@ -49,4 +52,16 @@ func (user *User) SetUpdated(by string) *User {
 	user.UpdatedAt = &now
 	user.UpdatedBy = by
 	return user
+}
+
+func (u *User) SetGender(gender constants.UserGender) error {
+	switch gender {
+	case constants.Male:
+	case constants.Female:
+	case constants.Other:
+	default:
+		return fmt.Errorf("%v is not a valid gender", gender)
+	}
+	u.Gender = gender
+	return nil
 }

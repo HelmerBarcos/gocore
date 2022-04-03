@@ -7,11 +7,13 @@ import (
 type OTPAuthRegisterPayload struct {
 	// TODO find a locale for verification
 	// Locale    language.Tag `json:"locale" binding:"??"`
-	Email     string `json:"email" binding:"required,email"`
-	FirstName string `json:"first_name" binding:"required,min=2,max=100"`
-	LastName  string `json:"last_name" binding:"required,min=2,max=100"`
-	// TODO register the custom bindig
-	// Gender   constants.UserGender `json:"gender" binding:"required,gocoreGender"`
+	Email          string               `json:"email" binding:"required,email"`
+	FirstName      string               `json:"first_name" binding:"required,min=2,max=100"`
+	LastName       string               `json:"last_name" binding:"required,min=2,max=100"`
+	Gender         constants.UserGender `json:"gender" binding:"required,gocoreGender"`
+	DocumentNumber string               `json:"document_number,omitempty" binding:"required,min=2,max=100"`
+	// UserGroups []string               `json:"document_number,omitempty" binding:"required,min=2,max=100"`
+
 }
 
 type OTPAuthLoginMessagingPayload struct {

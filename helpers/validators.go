@@ -5,14 +5,16 @@ import (
 
 	"github.com/gin-gonic/gin/binding"
 	"github.com/go-playground/validator/v10"
+	"gitlab.com/barcos.co/gocore/constants"
+	"gitlab.com/barcos.co/gocore/models"
 )
 
 func RegisterCustomsValidators() {
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
 		v.RegisterTagNameFunc(bukyCustomTagNameFunc)
-		// v.RegisterValidation("bukyGender", bukyGender)
-		// v.RegisterValidation("bukyMobilePhone", bukyMobilePhone)
+		v.RegisterValidation("gocoreGender", gocoreGender)
 		v.RegisterValidation("gocorePassword", gocorePassword)
+		// v.RegisterValidation("bukyMobilePhone", bukyMobilePhone)
 		// v.RegisterValidation("objectID", objectID)
 
 	}
@@ -31,17 +33,17 @@ func bukyCustomTagNameFunc(fld reflect.StructField) string {
 //     return isValid
 // }
 
-// var gocoreGender validator.Func = func(fl validator.FieldLevel) bool {
-//     isValid := false
-//     if gender, ok := fl.Field().Interface().(constants.UserGender); ok {
-//         var anyUser models.BukyUser
-//         if err := anyUser.SetGender(gender); err == nil {
-//             isValid = true
-//         }
-//     }
+var gocoreGender validator.Func = func(fl validator.FieldLevel) bool {
+	isValid := false
+	if gender, ok := fl.Field().Interface().(constants.UserGender); ok {
+		var anyUser models.User
+		if err := anyUser.SetGender(gender); err == nil {
+			isValid = true
+		}
+	}
 
-//     return isValid
-// }
+	return isValid
+}
 
 var gocorePassword validator.Func = func(fl validator.FieldLevel) bool {
 	isValid := false

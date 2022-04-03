@@ -45,9 +45,12 @@ func NewUser(payload request.AuthRegisterPayload) (*models.User, errors.Error) {
 func NewOTPUser(payload request.OTPAuthRegisterPayload) *models.User {
 	now := time.Now()
 	user := models.User{
-		FirstName: payload.FirstName,
-		LastName:  payload.LastName,
-		State:     constants.Pending,
+		FirstName:      payload.FirstName,
+		LastName:       payload.LastName,
+		State:          constants.Pending,
+		Gender:         payload.Gender,
+		DocumentNumber: payload.DocumentNumber,
+		UserGroups:     []string{"pacientes"},
 	}
 
 	user.Email = base.Email{
