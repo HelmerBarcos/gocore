@@ -28,5 +28,5 @@ type OTPAuthLoginMessagingPayload struct {
 }
 
 type OTPAuthPayload struct {
-	OTPToken string `json:"opt_token" form:"opt_token" binding:"required"`
+	OTPToken string `json:"otp_token" form:"otp_token" binding:"required"`
 }

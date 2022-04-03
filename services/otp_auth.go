@@ -143,12 +143,6 @@ func (service *OTPAuthService) VerifyOTPToken(payload request.OTPAuthPayload) (*
 		return nil, nil, someErr
 	}
 
-	// user already verified
-	if user.IsVerified() {
-		someErr.SetNilError()
-		return nil, nil, someErr
-	}
-
 	if err != nil {
 		v, _ := err.(*jwt.ValidationError)
 		if v.Errors == jwt.ValidationErrorExpired {
