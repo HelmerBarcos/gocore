@@ -66,6 +66,9 @@ func NewJWTClaims(user *models.User, scopes ...string) helpers.JWTClaims {
 		Email:            user.GetEmail(),
 		FirstName:        user.FirstName,
 		LastName:         user.LastName,
+		DocumentNumber:   user.DocumentNumber,
+		UserGroups:       user.UserGroups,
+		Gender:           user.Gender,
 	}
 
 	claims.Scopes = append(claims.Scopes, scopes...)

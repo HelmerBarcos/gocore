@@ -15,10 +15,13 @@ type SigningMethodType = *jwt.SigningMethodHMAC
 // JWTClaims Claims defines jwt claims
 type JWTClaims struct {
 	jwt.RegisteredClaims `bson:",inline"`
-	Email                string   `json:"email,omitempty"`
-	FirstName            string   `json:"first_name,omitempty"`
-	LastName             string   `json:"last_name,omitempty"`
-	Scopes               []string `json:"scopes,omitempty"`
+	Email                string               `json:"email,omitempty"`
+	FirstName            string               `json:"first_name,omitempty"`
+	LastName             string               `json:"last_name,omitempty"`
+	Gender               constants.UserGender `json:"gender,omitempty"`
+	DocumentNumber       string               `json:"document_number,omitempty"`
+	UserGroups           []string             `json:"user_groups,omitempty"`
+	Scopes               []string             `json:"scopes,omitempty"`
 }
 
 const RefreshTokenDuration = 7 * 24 * time.Hour

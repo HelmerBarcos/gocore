@@ -2,6 +2,7 @@ package interfaces
 
 import (
 	"gitlab.com/barcos.co/gocore/errors"
+	"gitlab.com/barcos.co/gocore/helpers"
 	"gitlab.com/barcos.co/gocore/models"
 	"gitlab.com/barcos.co/gocore/models/request"
 )
@@ -47,7 +48,8 @@ type IOTPAuthService interface {
 
 	Login(email string) errors.Error
 	RegisterUserByEmail(payload request.OTPAuthRegisterPayload) (*models.User, errors.Error)
-	VerifyOTPToken(payload request.OTPAuthPayload) errors.Error
+	AuthenticateUser(payload request.OTPAuthPayload) (*request.AuthToken, errors.Error)
+	VerifyOTPToken(payload request.OTPAuthPayload) (*models.User, *helpers.JWTClaims, errors.Error)
 	IAbstractService
 }
 

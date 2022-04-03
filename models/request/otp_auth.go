@@ -16,7 +16,7 @@ type OTPAuthRegisterPayload struct {
 }
 
 type OTPAuthLoginPayload struct {
-	Email string `json:"email" binding:"required,email"`
+	Email string `json:"email" form:"email" binding:"required,email"`
 }
 
 type OTPAuthLoginMessagingPayload struct {
@@ -28,5 +28,5 @@ type OTPAuthLoginMessagingPayload struct {
 }
 
 type OTPAuthPayload struct {
-	OTPToken string `json:"OTP_token" form:"OTP_token" binding:"required"`
+	OTPToken string `json:"opt_token" form:"opt_token" binding:"required"`
 }

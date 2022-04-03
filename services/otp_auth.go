@@ -101,7 +101,41 @@ func (service *OTPAuthService) Login(email string) errors.Error {
 	return someErr.SetNilError()
 }
 
-func (service *OTPAuthService) VerifyOTPToken(payload request.OTPAuthPayload) errors.Error {
+func (service *OTPAuthService) AuthenticateUser(payload request.OTPAuthPayload) (*request.AuthToken, errors.Error) {
+	var err error
+	var someErr errors.Error
+
+	var expiresIn float64
+	var user *models.User
+	var accessToken, refreshToken string
+
+	user, _, someErr = service.VerifyOTPToken(payload)
+	if !someErr.IsNilError() {
+		return nil, someErr
+	}
+
+	if !user.IsVerified() {
+		someErr.SetEmailValidationNeededError()
+		return nil, someErr
+	}
+
+	accessToken, expiresIn, err = helpers.NewAccessJWT(factory.NewJWTClaims(user))
+	if err != nil {
+		someErr.SetInternalServerError(err)
+		return nil, someErr
+	}
+
+	refreshToken, err = helpers.NewRefreshJWT(user.GetID(), user.GetEmail())
+	if err != nil {
+		someErr.SetInternalServerError(err)
+		return nil, someErr
+	}
+
+	return factory.NewAuthToken(accessToken, expiresIn, refreshToken), someErr.SetNilError()
+
+}
+
+func (service *OTPAuthService) VerifyOTPToken(payload request.OTPAuthPayload) (*models.User, *helpers.JWTClaims, errors.Error) {
 	var someErr errors.Error
 	var user *models.User
 	controller := service.GetOTPAuthController()
@@ -110,20 +144,20 @@ func (service *OTPAuthService) VerifyOTPToken(payload request.OTPAuthPayload) er
 	user, someErr = controller.GetOTPAuthRepository().FindUser(claims.Email)
 
 	if !someErr.IsNilError() {
-		return someErr
+		return nil, nil, someErr
 	}
 
 	// user already verified
 	if user.IsVerified() {
 		someErr.SetNilError()
-		return someErr
+		return nil, nil, someErr
 	}
 
 	if err != nil {
 		v, _ := err.(*jwt.ValidationError)
 		if v.Errors == jwt.ValidationErrorExpired {
 			someErr.SetJWTExpiredError()
-			return someErr
+			return nil, nil, someErr
 		}
 
 		if err != nil {
@@ -132,25 +166,25 @@ func (service *OTPAuthService) VerifyOTPToken(payload request.OTPAuthPayload) er
 			someErr.SetBadRequest(fmt.Errorf("the %s is not valid", constants.VerificationTokenParam))
 		}
 
-		return someErr
+		return nil, nil, someErr
 	}
 
 	if user.CreatedAt.Local().After(claims.IssuedAt.Local()) || claims.Email != user.GetEmail() {
 		someErr.SetJWTInvalid()
-		return someErr
+		return nil, nil, someErr
 	}
 
 	updateData, someErr := helpers.FlatObject(factory.NewEmptyVerifiedUser())
 	if !someErr.IsNilError() {
-		return someErr
+		return nil, nil, someErr
 	}
 
 	_, someErr = controller.GetOTPAuthRepository().UpdateUser(user.GetEmail(), updateData)
 	if !someErr.IsNilError() {
-		return someErr
+		return nil, nil, someErr
 	}
 
-	return someErr.SetNilError()
+	return user, claims, someErr.SetNilError()
 }
 
 func (service *OTPAuthService) newOTPLoginLink(email string, priviliged bool) string {

@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gitlab.com/barcos.co/gocore/constants"
 	"gitlab.com/barcos.co/gocore/errors"
 	"gitlab.com/barcos.co/gocore/factory"
 	"gitlab.com/barcos.co/gocore/interfaces"
@@ -125,7 +126,34 @@ func (controller *OTPAuthController) Register(ctx *gin.Context) {
 
 func (controller *OTPAuthController) Login(ctx *gin.Context) {
 	var someErr errors.Error
-	var jsonReq request.OTPAuthLoginPayload
+	var queryReq request.OTPAuthLoginPayload
+
+	if err := ctx.ShouldBindQuery(&queryReq); err != nil {
+		someErr = errors.NewBindingTypeError(err)
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	someErr = controller.GetOTPAuthService().Login(queryReq.Email)
+	if !someErr.IsNilError() {
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"sent": true})
+}
+
+func (controller *OTPAuthController) Token(ctx *gin.Context) {
+
+	var someErr errors.Error
+	var jsonRes *request.AuthToken
+	var jsonReq *request.OTPAuthPayload
+
+	if ctx.Request.URL.Fragment != "" {
+		someErr.SetBadRequest()
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
 
 	if err := ctx.ShouldBindJSON(&jsonReq); err != nil {
 		someErr = errors.NewBindingTypeError(err)
@@ -133,13 +161,16 @@ func (controller *OTPAuthController) Login(ctx *gin.Context) {
 		return
 	}
 
-	someErr = controller.GetOTPAuthService().Login(jsonReq.Email)
+	jsonRes, someErr = controller.GetOTPAuthService().AuthenticateUser(*jsonReq)
 	if !someErr.IsNilError() {
 		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"sent": true})
+	ctx.Header(constants.CacheControlHeader, constants.NoStore)
+	ctx.Header(constants.PragmaHeader, constants.NoCache)
+
+	ctx.JSON(http.StatusOK, jsonRes)
 }
 
 func (controller *OTPAuthController) VerifyOTP(ctx *gin.Context) {
