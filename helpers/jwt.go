@@ -53,9 +53,13 @@ func NewRefreshJWT(userID string, email string) (string, error) {
 
 // NewNonAuthJWT
 func NewNonAuthJWT(email string) (string, error) {
+	return NewNonAuthJWTWithExpirationTime(email, NonAuthTokenDefaultDuration)
+}
+
+func NewNonAuthJWTWithExpirationTime(email string, expiration time.Duration) (string, error) {
 	// Define token expiration time
 	now := time.Now().Add(one_second)
-	expirationTime := now.Add(NonAuthTokenDefaultDuration)
+	expirationTime := now.Add(expiration)
 	// expirationTime := time.Now().Add(5 * time.Second)
 
 	// Define the payload and exp time

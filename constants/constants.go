@@ -25,6 +25,7 @@ const (
 	IDParam                = "id"
 	EmailParam             = "email"
 	VerificationTokenParam = "verification_token"
+	OTPTokenParam          = "opt_token"
 )
 
 const (

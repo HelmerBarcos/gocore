@@ -31,9 +31,9 @@ func bukyCustomTagNameFunc(fld reflect.StructField) string {
 //     return isValid
 // }
 
-// var bukyGender validator.Func = func(fl validator.FieldLevel) bool {
+// var gocoreGender validator.Func = func(fl validator.FieldLevel) bool {
 //     isValid := false
-//     if gender, ok := fl.Field().Interface().(constants.BukyUserGender); ok {
+//     if gender, ok := fl.Field().Interface().(constants.UserGender); ok {
 //         var anyUser models.BukyUser
 //         if err := anyUser.SetGender(gender); err == nil {
 //             isValid = true

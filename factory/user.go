@@ -42,6 +42,25 @@ func NewUser(payload request.AuthRegisterPayload) (*models.User, errors.Error) {
 	return &user, someErr
 }
 
+func NewOTPUser(payload request.OTPAuthRegisterPayload) *models.User {
+	now := time.Now()
+	user := models.User{
+		FirstName: payload.FirstName,
+		LastName:  payload.LastName,
+		State:     constants.Pending,
+	}
+
+	user.Email = base.Email{
+		Email: payload.Email,
+		VerifiedDocument: base.VerifiedDocument{
+			Verified: false,
+		},
+	}
+
+	user.CreatedAt = &now
+	return &user
+}
+
 func NewUserWithPassword(password string) (*models.User, errors.Error) {
 	now := time.Now()
 	hashedPassword, someErr := helpers.NewHashedPasswordFromString(password)
