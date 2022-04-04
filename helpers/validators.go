@@ -6,16 +6,38 @@ import (
 	"github.com/gin-gonic/gin/binding"
 	"github.com/go-playground/validator/v10"
 	"gitlab.com/barcos.co/gocore/constants"
+	"gitlab.com/barcos.co/gocore/logger"
 	"gitlab.com/barcos.co/gocore/models"
 )
 
+type CoreValidator struct {
+	Name          string
+	ValidatorFunc validator.Func
+}
+
+var externalValidator []CoreValidator = []CoreValidator{}
+
+func AddValidator(name string, validatorFunc validator.Func) {
+	externalValidator = append(externalValidator, CoreValidator{
+		Name: name, ValidatorFunc: validatorFunc,
+	})
+}
+
 func RegisterCustomsValidators() {
+	//gocore Default Validators
+	AddValidator("gocoreGender", gocoreGender)
+	AddValidator("gocorePassword", gocorePassword)
+
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
 		v.RegisterTagNameFunc(customTagNameFunc)
-		v.RegisterValidation("gocoreGender", gocoreGender)
-		v.RegisterValidation("gocorePassword", gocorePassword)
 		// v.RegisterValidation("bukyMobilePhone", bukyMobilePhone)
 		// v.RegisterValidation("objectID", objectID)
+
+		// register external declared validators
+		for _, eV := range externalValidator {
+			v.RegisterValidation(eV.Name, eV.ValidatorFunc)
+			logger.SLogInfof("Validator Service", "adding validator "+eV.Name)
+		}
 
 	}
 }
