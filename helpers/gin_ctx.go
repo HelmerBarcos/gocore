@@ -14,7 +14,7 @@ func GetRequestJWT(c *gin.Context) *jwt.Token {
 }
 
 // GetRequestClaims gets the JWT on the actual Request
-func GetRequestBukyClaims(c *gin.Context) *JWTClaims {
+func GetRequestClaims(c *gin.Context) *JWTClaims {
 	claims, _ := c.Get(constants.ReqClaimsKey)
 	return claims.(*JWTClaims)
 }

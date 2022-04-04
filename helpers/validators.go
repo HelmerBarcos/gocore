@@ -11,7 +11,7 @@ import (
 
 func RegisterCustomsValidators() {
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
-		v.RegisterTagNameFunc(bukyCustomTagNameFunc)
+		v.RegisterTagNameFunc(customTagNameFunc)
 		v.RegisterValidation("gocoreGender", gocoreGender)
 		v.RegisterValidation("gocorePassword", gocorePassword)
 		// v.RegisterValidation("bukyMobilePhone", bukyMobilePhone)
@@ -20,7 +20,7 @@ func RegisterCustomsValidators() {
 	}
 }
 
-func bukyCustomTagNameFunc(fld reflect.StructField) string {
+func customTagNameFunc(fld reflect.StructField) string {
 	return fld.Tag.Get("json")
 }
 
