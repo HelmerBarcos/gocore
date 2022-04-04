@@ -1,7 +1,9 @@
 package gocore
 
 import (
+	"github.com/go-playground/validator/v10"
 	"gitlab.com/barcos.co/gocore/controllers"
+	"gitlab.com/barcos.co/gocore/helpers"
 	"gitlab.com/barcos.co/gocore/http"
 	"gitlab.com/barcos.co/gocore/interfaces"
 	"gitlab.com/barcos.co/gocore/services"
@@ -18,6 +20,10 @@ func GetSystemConfigs() *system.SystemConfig {
 
 func NewServer() *http.Server {
 	return http.NewServer()
+}
+
+func AddValidator(name string, validator validator.Func) {
+	helpers.AddValidator(name, validator)
 }
 
 func NewGetRouter(path string, handlers ...interfaces.IHanlder) *http.Router {
