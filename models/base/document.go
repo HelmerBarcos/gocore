@@ -36,26 +36,12 @@ func (d *VerifiedDocument) Verify() {
 // 	UpdatedBy *primitive.ObjectID `bson:"updated_by,omitempty" json:"updated_by,omitempty"`
 // }
 
-type IDocument interface {
-	GetID() string
-	SetID(id string)
-
-	GetCreatedBy() string
-	SetCreatedBy(by string)
-	GetCreatedAt() *time.Time
-	SetCreatedAt(at *time.Time)
-
-	GetUpdatedBy() string
-	SetUpdatedBy(by string)
-	GetUpdatedAt() *time.Time
-	SetUpdatedAt(at *time.Time)
-
-	// ID        string      `bson:"_id,omitempty" json:"_id,omitempty"`
-	// createdAt *time.Time  `bson:"created_at,omitempty" json:"created_at,omitempty"`
-	// createdBy interface{} `bson:"created_by,omitempty" json:"created_by,omitempty"`
-	// updatedAt *time.Time  `bson:"updated_at,omitempty" json:"updated_at,omitempty"`
-	// updatedBy interface{} `bson:"updated_by,omitempty" json:"updated_by,omitempty"`
-
+type Document struct {
+	ID        string     `bson:"_id,omitempty" json:"_id,omitempty"`
+	CreatedAt *time.Time `bson:"created_at,omitempty" json:"created_at,omitempty"`
+	CreatedBy string     `bson:"created_by,omitempty" json:"created_by,omitempty"`
+	UpdatedAt *time.Time `bson:"updated_at,omitempty" json:"updated_at,omitempty"`
+	UpdatedBy string     `bson:"updated_by,omitempty" json:"updated_by,omitempty"`
 }
 
 // func (d *BaseDocument) SetObjectID(id *primitive.ObjectID) {
@@ -83,7 +69,7 @@ type IDocument interface {
 // 	return ""
 // }
 
-// func (d *Document) SetCreatedBy(id string) error {
+// func (d *BaseDocument) SetCreatedBy(id string) error {
 // 	someID, err := primitive.ObjectIDFromHex(id)
 // 	if err != nil {
 // 		return err
