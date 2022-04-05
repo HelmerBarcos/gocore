@@ -3,11 +3,13 @@ package interfaces
 import "gitlab.com/barcos.co/gocore/errors"
 
 type IMessagingServiceTemplate interface {
-	GetTemplateID() string
-	GetSubject(subject string)
-	GetSender(email string, name string)
-	GetReciver(email string, name string)
-	GetVariables(variables map[string]interface{})
+	GetTemplateID() int
+	GetSubject() string
+	GetSenderEmail() string
+	GetSenderName() string
+	GetReciverEmail() string
+	GetReciverName() string
+	GetVariables() map[string]interface{}
 }
 
 type IAbstractMessagingService interface {
