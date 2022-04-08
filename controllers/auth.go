@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -228,4 +229,25 @@ func (controller *AuthController) ValidateToken(ctx *gin.Context) {
 			ctx.JSON(http.StatusOK, gin.H{"token_valid": true})
 		}
 	}
+}
+
+func (controller *AuthController) Profile(ctx *gin.Context) {
+	var someErr errors.Error
+	var user *models.User
+
+	claims := helpers.GetRequestClaims(ctx)
+
+	if !controller.HasAuthService() {
+		someErr.SetInternalServerError(fmt.Errorf("error: AuthService not found"))
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	user, someErr = controller.GetAuthService().FindProfile(claims.Subject)
+	if !someErr.IsNilError() {
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	ctx.JSON(http.StatusOK, user)
 }

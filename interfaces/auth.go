@@ -1,7 +1,6 @@
 package interfaces
 
 import (
-	"github.com/gin-gonic/gin"
 	"gitlab.com/barcos.co/gocore/errors"
 	"gitlab.com/barcos.co/gocore/models"
 	"gitlab.com/barcos.co/gocore/models/request"
@@ -38,16 +37,13 @@ type IAuthService interface {
 
 	AuthenticateUser(email string, password string) (*request.AuthToken, errors.Error)
 	RefreshAccessToken(refreshToken string) (*request.AuthToken, errors.Error)
-
 	// TODO -> the user can reset a pwd by clicking a btn. He/she recive an email with a comfirmation link
 	// on that link he could create another password
 	SendResetPasswordEmail(email string) errors.Error                 // -> send email for restet
 	ResetPassword(payload request.AuthResetPasswordJSON) errors.Error // verify token and so change pwd
 
-	ValidateToken(ctx *gin.Context) // verify token and so change pwd
-
 	IAuthControllerRef
-	IBaseService
+	IBaseAuthService
 }
 
 type IAuthMessagingService interface {

@@ -31,6 +31,12 @@ type IBaseService interface {
 	IAbstractService
 }
 
+type IBaseAuthService interface {
+	ValidateToken(ctx *gin.Context) // verify token and so change pwd
+	FindProfile(email string) (*models.User, errors.Error)
+	IBaseService
+}
+
 type IBaseRepository interface {
 	IAbstractRepository
 }

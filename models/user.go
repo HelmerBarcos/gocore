@@ -8,6 +8,23 @@ import (
 	"gitlab.com/barcos.co/gocore/models/base"
 )
 
+type UserGroupsValidator struct {
+	userGroups []string
+}
+
+func NewUserGroupsValidator(userGroups []string) *UserGroupsValidator {
+	return &UserGroupsValidator{userGroups: userGroups}
+}
+
+func (validator *UserGroupsValidator) HasUserGroup(group string) bool {
+	for _, value := range validator.userGroups {
+		if value == group {
+			return true
+		}
+	}
+	return false
+}
+
 type User struct {
 	base.Document       `bson:",inline"`
 	Email               base.Email           `bson:"email,omitempty" json:"email"`

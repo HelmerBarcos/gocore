@@ -1,12 +1,14 @@
 package controllers
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"gitlab.com/barcos.co/gocore/constants"
 	"gitlab.com/barcos.co/gocore/errors"
 	"gitlab.com/barcos.co/gocore/factory"
+	"gitlab.com/barcos.co/gocore/helpers"
 	"gitlab.com/barcos.co/gocore/interfaces"
 	"gitlab.com/barcos.co/gocore/models"
 	"gitlab.com/barcos.co/gocore/models/request"
@@ -144,4 +146,25 @@ func (controller *OTPAuthController) ValidateToken(ctx *gin.Context) {
 			ctx.JSON(http.StatusOK, gin.H{"token_valid": true})
 		}
 	}
+}
+
+func (controller *OTPAuthController) Profile(ctx *gin.Context) {
+	var someErr errors.Error
+	var user *models.User
+
+	claims := helpers.GetRequestClaims(ctx)
+
+	if !controller.HasOTPAuthService() {
+		someErr.SetInternalServerError(fmt.Errorf("error: OTPAuthService not found"))
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	user, someErr = controller.GetOTPAuthService().FindProfile(claims.Subject)
+	if !someErr.IsNilError() {
+		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
+		return
+	}
+
+	ctx.JSON(http.StatusOK, user)
 }

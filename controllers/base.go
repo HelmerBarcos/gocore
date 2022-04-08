@@ -1,6 +1,8 @@
 package controllers
 
-import "gitlab.com/barcos.co/gocore/models"
+import (
+	"gitlab.com/barcos.co/gocore/models"
+)
 
 type BaseController struct {
 	apiRoot string

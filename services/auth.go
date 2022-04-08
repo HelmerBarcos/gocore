@@ -2,7 +2,6 @@ package services
 
 import (
 	"fmt"
-	"strings"
 
 	"gitlab.com/barcos.co/gocore/constants"
 	"gitlab.com/barcos.co/gocore/errors"
@@ -18,8 +17,8 @@ import (
 )
 
 type AuthService struct {
-	models.NamedInstance
 	authController interfaces.IAuthController
+	BaseAuthService
 }
 
 func NewAuthService() *AuthService {
@@ -322,6 +321,10 @@ func (service *AuthService) ResetPassword(payload request.AuthResetPasswordJSON)
 	return someErr.SetNilError()
 }
 
+func (service *AuthService) BaseProfile(email string) (*models.User, errors.Error) {
+	return service.BaseFindProfile(email, service.GetAuthController().GetAuthRepository())
+}
+
 // ValidateAPIKey func
 func (s *AuthService) ValidateAPIKey(knowAPIKeys []string) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -351,52 +354,6 @@ func (s *AuthService) ValidateAPIKey(knowAPIKeys []string) gin.HandlerFunc {
 
 		c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
 	}
-}
-
-func (service *AuthService) ValidateToken(ctx *gin.Context) {
-	AuthenticateRequest(ctx)
-}
-
-// Authenticate auth an endpoint
-func AuthenticateRequest(ctx *gin.Context) {
-	var someErr errors.Error
-	someErr.SetUnauthorized()
-
-	// Fetch token from the headers
-	requiredToken := ctx.GetHeader(constants.AuthorizationHeader)
-	if len(requiredToken) == 0 {
-		ctx.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
-		return
-	}
-
-	splittedToken := strings.SplitN(requiredToken, " ", 2)
-	if len(splittedToken) != 2 || strings.ToLower(splittedToken[0]) != "bearer" {
-		someErr.SetUnauthorized(fmt.Errorf("wrong bearer token format on Authorization Header"))
-		ctx.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
-		return
-	}
-
-	// Get email from encoded token
-	jwtToken, claims, err := helpers.DecodeJWT(splittedToken[1], false)
-	if err != nil {
-		someErr.SetUnauthorized(err)
-		ctx.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
-		return
-	}
-
-	// TODO
-	// if _, err := helpers.VerifyObjectIDs(claims.Subject); !err.IsNilError() {
-	// 	c.AbortWithStatusJSON(someErr.HttpErrorCode, someErr.JSON())
-	// 	return
-	// }
-
-	// Set the User variable so that we can easily retrieve from other middlewares
-	// c.Set("User", result)
-	ctx.Set(constants.ReqJWTKey, jwtToken)
-	ctx.Set(constants.ReqClaimsKey, claims)
-
-	// Call the next middlware
-	ctx.Next()
 }
 
 func isKnowAPIKey(knowKeys []string, apiKey string) bool {

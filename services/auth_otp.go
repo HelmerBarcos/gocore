@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v4"
 	"gitlab.com/barcos.co/gocore/constants"
 	"gitlab.com/barcos.co/gocore/errors"
@@ -17,8 +16,8 @@ import (
 )
 
 type OTPAuthService struct {
-	models.NamedInstance
 	authController interfaces.IOTPAuthController
+	BaseAuthService
 }
 
 func NewOTPAuthService() *OTPAuthService {
@@ -131,7 +130,9 @@ func (service *OTPAuthService) AuthenticateUser(payload request.OTPAuthPayload) 
 
 }
 
-func (service *OTPAuthService) VerifyOTPToken(payload request.OTPAuthPayload) (*models.User, *helpers.JWTClaims, errors.Error) {
+func (service *OTPAuthService) VerifyOTPToken(
+	payload request.OTPAuthPayload) (*models.User, *helpers.JWTClaims, errors.Error) {
+
 	var someErr errors.Error
 	var user *models.User
 	controller := service.GetOTPAuthController()
@@ -177,8 +178,8 @@ func (service *OTPAuthService) VerifyOTPToken(payload request.OTPAuthPayload) (*
 	return user, claims, someErr.SetNilError()
 }
 
-func (service *OTPAuthService) ValidateToken(ctx *gin.Context) {
-	AuthenticateRequest(ctx)
+func (service *OTPAuthService) BaseProfile(email string) (*models.User, errors.Error) {
+	return service.BaseFindProfile(email, service.GetOTPAuthController().GetOTPAuthRepository())
 }
 
 func (service *OTPAuthService) newOTPLoginLink(email string, priviliged bool) string {
