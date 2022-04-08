@@ -17,7 +17,7 @@ import (
 )
 
 type OTPAuthService struct {
-	models.AstractService
+	models.NamedInstance
 	authController interfaces.IOTPAuthController
 }
 

@@ -8,51 +8,39 @@ import (
 )
 
 type IOTPAuthController interface {
+	// Repositories
 	HasOTPAuthRepository() bool
 	GetOTPAuthRepository() IOTPAuthRepository
 
+	// Services
 	HasOTPAuthService() bool
 	GetOTPAuthService() IOTPAuthService
-
 	HasOTPAuthMessagingService() bool
 	GetOTPAuthMessagingService() IOTPAuthMessagingService
 
-	SetLoginPath(loginPath string)
-	GetLoginPath() string
-
-	IAbstractAuthController
-
-	// SetVerifyOTP(verifyOTPPath string)
-	// GetVerifyOTPPath() string
+	IBaseAuthController
 }
 
 type IOTPAuthRepository interface {
-	FindUser(email string) (*models.User, errors.Error)
-	UpdateUser(email string, data UpdateData) (*models.User, errors.Error)
-	VerifyUser(email string) (bool, errors.Error)
-	AddUser(user *models.User) (string, errors.Error)
-	DeleteUser(email string) (bool, errors.Error)
-
 	IOTPAuthControllerRef
-	IAbstractRepository
+	IBaseAuthRepository
 }
 
 type IOTPAuthService interface {
 	Login(email string) errors.Error
 	RegisterUserByEmail(payload request.OTPAuthRegisterPayload) (*models.User, errors.Error)
 	AuthenticateUser(payload request.OTPAuthPayload) (*request.AuthToken, errors.Error)
-
 	ValidateToken(ctx *gin.Context) // verify token and so change pwd
 
 	IOTPAuthControllerRef
-	IAbstractService
+	IBaseService
 }
 
 type IOTPAuthMessagingService interface {
 	SendOTPLoginEmail(payload request.OTPAuthLoginMessagingPayload) (bool, errors.Error)
 
 	IOTPAuthControllerRef
-	IAbstractMessagingService
+	IMessagingService
 }
 
 type IOTPAuthControllerRef interface {

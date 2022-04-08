@@ -18,7 +18,7 @@ import (
 )
 
 type AuthService struct {
-	models.AstractService
+	models.NamedInstance
 	authController interfaces.IAuthController
 }
 

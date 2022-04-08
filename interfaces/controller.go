@@ -2,11 +2,6 @@ package interfaces
 
 import "github.com/gin-gonic/gin"
 
-type IAbstractController interface {
-	SetApiRoot(apiRoot string)
-	GetApiRoot() string
-}
-
 type IGetController interface {
 	Find(ctx *gin.Context)
 }

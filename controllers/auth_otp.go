@@ -17,12 +17,7 @@ type OTPAuthController struct {
 	authService          interfaces.IOTPAuthService
 	authMessagingService interfaces.IOTPAuthMessagingService
 
-	apiRoot             string
-	loginPath           string
-	registrationPath    string
-	validationTokenPath string
-	// verifyOTPPath    string
-	// resetPasswordPath   string
+	BaseAuthController
 }
 
 // NewOTPAuthController
@@ -66,46 +61,6 @@ func (controller *OTPAuthController) HasOTPAuthMessagingService() bool {
 func (controller *OTPAuthController) GetOTPAuthMessagingService() interfaces.IOTPAuthMessagingService {
 	return controller.authMessagingService
 }
-
-func (controller *OTPAuthController) SetApiRoot(apiRoot string) {
-	controller.apiRoot = apiRoot
-}
-
-func (controller *OTPAuthController) GetApiRoot() string {
-	return controller.apiRoot
-}
-
-func (controller *OTPAuthController) SetRegistrationPath(registrationPath string) {
-	controller.registrationPath = registrationPath
-}
-
-func (controller *OTPAuthController) GetRegistrationPath() string {
-	return controller.registrationPath
-}
-
-func (controller *OTPAuthController) SetLoginPath(loginPath string) {
-	controller.loginPath = loginPath
-}
-
-func (controller *OTPAuthController) GetLoginPath() string {
-	return controller.loginPath
-}
-
-func (controller *OTPAuthController) SetValidationTokenPath(validationTokenPath string) {
-	controller.validationTokenPath = validationTokenPath
-}
-
-func (controller *OTPAuthController) GetValidationTokenPath() string {
-	return controller.validationTokenPath
-}
-
-// func (controller *OTPAuthController) SetVerifyOTP(verifyOTPPath string) {
-// 	controller.verifyOTPPath = verifyOTPPath
-// }
-
-// func (controller *OTPAuthController) GetVerifyOTPPath() string {
-// 	return controller.verifyOTPPath
-// }
 
 func (controller *OTPAuthController) Register(ctx *gin.Context) {
 	var someErr errors.Error

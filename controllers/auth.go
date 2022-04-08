@@ -25,12 +25,9 @@ type AuthController struct {
 	authService          interfaces.IAuthService
 	authMessagingService interfaces.IAuthMessagingService
 
-	apiRoot             string
-	tokenPath           string
-	registrationPath    string
-	verifyAccountPath   string
-	resetPasswordPath   string
-	validationTokenPath string
+	verifyAccountPath string
+	resetPasswordPath string
+	BaseAuthController
 }
 
 // NewAuthController
@@ -75,22 +72,6 @@ func (controller *AuthController) GetAuthMessagingService() interfaces.IAuthMess
 	return controller.authMessagingService
 }
 
-func (controller *AuthController) SetTokenPath(tokenPath string) {
-	controller.tokenPath = tokenPath
-}
-
-func (controller *AuthController) GetTokenPath() string {
-	return controller.tokenPath
-}
-
-func (controller *AuthController) SetRegistrationPath(registrationPath string) {
-	controller.registrationPath = registrationPath
-}
-
-func (controller *AuthController) GetRegistrationPath() string {
-	return controller.registrationPath
-}
-
 func (controller *AuthController) SetVerifyAccountPath(verifyAccountPath string) {
 	controller.verifyAccountPath = verifyAccountPath
 }
@@ -105,22 +86,6 @@ func (controller *AuthController) SetResetPasswordPath(resetPasswordPath string)
 
 func (controller *AuthController) GetResetPasswordPath() string {
 	return controller.resetPasswordPath
-}
-
-func (controller *AuthController) SetValidationTokenPath(validationTokenPath string) {
-	controller.validationTokenPath = validationTokenPath
-}
-
-func (controller *AuthController) GetValidationTokenPath() string {
-	return controller.validationTokenPath
-}
-
-func (controller *AuthController) SetApiRoot(apiRoot string) {
-	controller.apiRoot = apiRoot
-}
-
-func (controller *AuthController) GetApiRoot() string {
-	return controller.apiRoot
 }
 
 func (controller *AuthController) Token(ctx *gin.Context) {

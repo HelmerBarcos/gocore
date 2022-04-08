@@ -12,9 +12,10 @@ type IMessagingServiceTemplate interface {
 	GetVariables() map[string]interface{}
 }
 
-type IAbstractMessagingService interface {
+type IMessagingService interface {
 	SendEmail(email string) (bool, errors.Error)
 	SendSMS(number string) (bool, errors.Error)
 	SendIOSPushNotification(deviceId string) (bool, errors.Error)
 	SendEmailWithTemplate(template IMessagingServiceTemplate) (bool, errors.Error)
+	IBaseService
 }
