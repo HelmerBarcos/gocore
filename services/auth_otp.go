@@ -178,7 +178,7 @@ func (service *OTPAuthService) VerifyOTPToken(
 	return user, claims, someErr.SetNilError()
 }
 
-func (service *OTPAuthService) BaseProfile(email string) (*models.User, errors.Error) {
+func (service *OTPAuthService) FindProfile(email string) (*models.User, errors.Error) {
 	return service.BaseFindProfile(email, service.GetOTPAuthController().GetOTPAuthRepository())
 }
 
