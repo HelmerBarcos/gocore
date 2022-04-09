@@ -178,8 +178,8 @@ func (service *OTPAuthService) VerifyOTPToken(
 	return user, claims, someErr.SetNilError()
 }
 
-func (service *OTPAuthService) FindProfile(email string) (*models.User, errors.Error) {
-	return service.BaseFindProfile(email, service.GetOTPAuthController().GetOTPAuthRepository())
+func (service *OTPAuthService) FindProfileByEmail(email string) (*models.User, errors.Error) {
+	return service.BaseFindProfileByEmail(email, service.GetOTPAuthController().GetOTPAuthRepository())
 }
 
 func (service *OTPAuthService) newOTPLoginLink(email string, priviliged bool) string {

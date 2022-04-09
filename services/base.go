@@ -21,7 +21,7 @@ func (service *BaseAuthService) ValidateToken(ctx *gin.Context) {
 	AuthenticateRequest(ctx)
 }
 
-func (service *BaseAuthService) BaseFindProfile(
+func (service *BaseAuthService) BaseFindProfileByEmail(
 	email string, repository interfaces.IBaseAuthRepository) (*models.User, errors.Error) {
 
 	var someErr errors.Error

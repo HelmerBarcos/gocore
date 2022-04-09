@@ -321,8 +321,8 @@ func (service *AuthService) ResetPassword(payload request.AuthResetPasswordJSON)
 	return someErr.SetNilError()
 }
 
-func (service *AuthService) FindProfile(email string) (*models.User, errors.Error) {
-	return service.BaseFindProfile(email, service.GetAuthController().GetAuthRepository())
+func (service *AuthService) FindProfileByEmail(email string) (*models.User, errors.Error) {
+	return service.BaseFindProfileByEmail(email, service.GetAuthController().GetAuthRepository())
 }
 
 // ValidateAPIKey func
