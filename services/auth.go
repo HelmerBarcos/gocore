@@ -49,7 +49,7 @@ func (service *AuthService) RegisterUserByEmail(payload request.AuthRegisterPayl
 			return nil, someErr
 		}
 
-		userId, someErr = controller.GetAuthRepository().AddUser(user)
+		userId, someErr = controller.GetAuthRepository().AddAuthUser(user)
 		if !someErr.IsNilError() {
 			return nil, someErr
 		}
@@ -65,7 +65,7 @@ func (service *AuthService) RegisterUserByEmail(payload request.AuthRegisterPayl
 		}
 
 		if !someErr.IsNilError() {
-			controller.GetAuthRepository().DeleteUserByEmail(user.GetEmail())
+			controller.GetAuthRepository().DeleteAuthUserByEmail(user.GetEmail())
 			return nil, someErr
 		}
 
@@ -88,7 +88,7 @@ func (service *AuthService) VerifyUserEmail(payload request.AuthVerficationPaylo
 	// is the token is not valid resend other email with another token
 
 	_, claims, err := helpers.DecodeJWT(payload.VerificationToken, false)
-	user, someErr = controller.GetAuthRepository().FindUserByEmail(claims.Email)
+	user, someErr = controller.GetAuthRepository().FindAuthUserByEmail(claims.Email)
 
 	if !someErr.IsNilError() {
 		return someErr
@@ -142,7 +142,7 @@ func (service *AuthService) VerifyUserEmail(payload request.AuthVerficationPaylo
 		return someErr
 	}
 
-	someErr = controller.GetAuthRepository().UpdateUserByEmail(user.GetEmail(), updateData)
+	someErr = controller.GetAuthRepository().UpdateAuthUserByEmail(user.GetEmail(), updateData)
 	if !someErr.IsNilError() {
 		return someErr
 	}
@@ -161,7 +161,7 @@ func (service *AuthService) AuthenticateUser(email string, password string) (*re
 
 	controller := service.GetAuthController()
 
-	user, someErr = controller.GetAuthRepository().FindUserByEmail(email)
+	user, someErr = controller.GetAuthRepository().FindAuthUserByEmail(email)
 	if !someErr.IsNilError() {
 		return nil, someErr
 	}
@@ -201,7 +201,7 @@ func (service *AuthService) RefreshAccessToken(refreshToken string) (*request.Au
 		someErr.SetUnauthorized(err)
 	}
 
-	user, someErr = service.authController.GetAuthRepository().FindUserByEmail(refreshClaims.Email)
+	user, someErr = service.authController.GetAuthRepository().FindAuthUserByEmail(refreshClaims.Email)
 	if !someErr.IsNilError() {
 		return nil, someErr
 	}
@@ -235,7 +235,7 @@ func (service *AuthService) SendResetPasswordEmail(email string) errors.Error {
 
 		if controller.HasAuthMessagingService() {
 
-			user, someErr = controller.GetAuthRepository().FindUserByEmail(email)
+			user, someErr = controller.GetAuthRepository().FindAuthUserByEmail(email)
 			if !someErr.IsNilError() {
 				return someErr
 			}
@@ -272,7 +272,7 @@ func (service *AuthService) ResetPassword(payload request.AuthResetPasswordJSON)
 	// is the token is not valid resend other email with another token
 
 	_, claims, err := helpers.DecodeJWT(payload.VerificationToken, false)
-	user, someErr = controller.GetAuthRepository().FindUserByEmail(claims.Email)
+	user, someErr = controller.GetAuthRepository().FindAuthUserByEmail(claims.Email)
 
 	if !someErr.IsNilError() {
 		return someErr
@@ -311,7 +311,7 @@ func (service *AuthService) ResetPassword(payload request.AuthResetPasswordJSON)
 		return someErr
 	}
 
-	someErr = controller.GetAuthRepository().UpdateUserByEmail(user.GetEmail(), updateData)
+	someErr = controller.GetAuthRepository().UpdateAuthUserByEmail(user.GetEmail(), updateData)
 	if !someErr.IsNilError() {
 		return someErr
 	}

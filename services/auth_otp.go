@@ -44,7 +44,7 @@ func (service *OTPAuthService) RegisterUserByEmail(
 
 	if controller.HasOTPAuthRepository() {
 		user = factory.NewOTPUser(payload)
-		userId, someErr = controller.GetOTPAuthRepository().AddUser(user)
+		userId, someErr = controller.GetOTPAuthRepository().AddAuthUser(user)
 		if !someErr.IsNilError() {
 			return nil, someErr
 		}
@@ -70,7 +70,7 @@ func (service *OTPAuthService) Login(email string) errors.Error {
 
 	controller := service.GetOTPAuthController()
 
-	user, someErr = controller.GetOTPAuthRepository().FindUserByEmail(email)
+	user, someErr = controller.GetOTPAuthRepository().FindAuthUserByEmail(email)
 	if !someErr.IsNilError() {
 		return someErr
 	}
@@ -138,7 +138,7 @@ func (service *OTPAuthService) VerifyOTPToken(
 	controller := service.GetOTPAuthController()
 
 	_, claims, err := helpers.DecodeJWT(payload.OTPToken, false)
-	user, someErr = controller.GetOTPAuthRepository().FindUserByEmail(claims.Email)
+	user, someErr = controller.GetOTPAuthRepository().FindAuthUserByEmail(claims.Email)
 
 	if !someErr.IsNilError() {
 		return nil, nil, someErr
@@ -170,7 +170,7 @@ func (service *OTPAuthService) VerifyOTPToken(
 		return nil, nil, someErr
 	}
 
-	someErr = controller.GetOTPAuthRepository().UpdateUserByEmail(user.GetEmail(), updateData)
+	someErr = controller.GetOTPAuthRepository().UpdateAuthUserByEmail(user.GetEmail(), updateData)
 	if !someErr.IsNilError() {
 		return nil, nil, someErr
 	}

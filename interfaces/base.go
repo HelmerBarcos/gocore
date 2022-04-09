@@ -42,11 +42,11 @@ type IBaseRepository interface {
 }
 
 type IBaseAuthRepository interface {
-	FindUserByEmail(email string) (*models.User, errors.Error)
-	UpdateUserByEmail(email string, data UpdateDocument) errors.Error
-	VerifyUserByEmail(email string) (bool, errors.Error)
-	DeleteUserByEmail(email string) (bool, errors.Error)
+	FindAuthUserByEmail(email string) (*models.User, errors.Error)
+	UpdateAuthUserByEmail(email string, data UpdateDocument) errors.Error
+	VerifyAuthUserByEmail(email string) (bool, errors.Error)
+	DeleteAuthUserByEmail(email string) (bool, errors.Error)
 
-	AddUser(user *models.User) (string, errors.Error)
+	AddAuthUser(user *models.User) (string, errors.Error)
 	IBaseRepository
 }
