@@ -30,13 +30,13 @@ type IAbstractRepository interface {
 	Connect() (bool, errors.Error)
 
 	FindOneDocumentById(Id string, documentModel DocumentModel, collection string) (DocumentModel, errors.Error)
-	FindOneDocumentByQuery(query QueryDocument, documentModel DocumentModel, collection string) errors.Error
+	FindOneDocumentByQuery(query QueryDocument, documentModel DocumentModel, collection string) (DocumentModel, errors.Error)
 	FindManyDocumentsByID(documentIDs []string, documentModel DocumentModel, collection string) ([]DocumentModel, errors.Error)
 
 	AddDocument(document AddDocument, collection string) (string, errors.Error)
 
 	UpdateOneDocumentById(Id string, document UpdateDocument, collection string) (bool, errors.Error)
-	UpdateOneDocumentByQuery(query QueryDocument, document UpdateDocument, collection string) errors.Error
+	UpdateOneDocumentByQuery(query QueryDocument, document UpdateDocument, collection string) (bool, errors.Error)
 
 	DeleteOneDocumentById(Id string, collection string) (bool, errors.Error)
 	DeleteOneDocumentByQuery(query QueryDocument, collection string) (bool, errors.Error)
