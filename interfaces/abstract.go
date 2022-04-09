@@ -31,7 +31,7 @@ type IAbstractRepository interface {
 
 	FindOneDocumentById(Id string, documentModel DocumentModel, collection string) (DocumentModel, errors.Error)
 	FindOneDocumentByQuery(query QueryDocument, documentModel DocumentModel, collection string) errors.Error
-	FindManyDocumentsByID(documentIDs []string, documentModel DocumentModel, collection string) errors.Error
+	FindManyDocumentsByID(documentIDs []string, documentModel DocumentModel, collection string) ([]DocumentModel, errors.Error)
 
 	AddDocument(document AddDocument, collection string) (string, errors.Error)
 
