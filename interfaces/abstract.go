@@ -2,8 +2,6 @@ package interfaces
 
 import (
 	"gitlab.com/barcos.co/gocore/errors"
-	"gitlab.com/barcos.co/gocore/models"
-	"gitlab.com/barcos.co/gocore/models/base"
 )
 
 type INamedInstance interface {
@@ -21,12 +19,26 @@ type IAbstractService interface {
 	INamedInstance
 }
 
-type UpdateData = map[string]interface{}
+type DocumentModel = interface{}
+type MapDocument = map[string]DocumentModel
+
+type AddDocument = DocumentModel
+type UpdateDocument = MapDocument
+type QueryDocument = MapDocument
+
 type IAbstractRepository interface {
 	Connect() (bool, errors.Error)
-	FindDocument(Id string) (*base.Document, errors.Error)
-	UpdateDocument(Id string, data UpdateData) (*models.User, errors.Error)
-	AddDocument(document base.Document) (string, errors.Error)
-	DeleteDocument(Id string) (bool, errors.Error)
+
+	FindOneDocumentById(Id string, documentModel DocumentModel, collection string) (DocumentModel, errors.Error)
+	FindOneDocumentByQuery(query QueryDocument, documentModel DocumentModel, collection string) errors.Error
+	FindManyDocumentsByID(documentIDs []string, documentModel DocumentModel, collection string) errors.Error
+
+	AddDocument(document AddDocument, collection string) (string, errors.Error)
+
+	UpdateOneDocumentById(Id string, document UpdateDocument, collection string) (bool, errors.Error)
+	UpdateOneDocumentByQuery(query QueryDocument, document UpdateDocument, collection string) errors.Error
+
+	DeleteOneDocumentById(Id string, collection string) (bool, errors.Error)
+	DeleteOneDocumentByQuery(query QueryDocument, collection string) (bool, errors.Error)
 	INamedInstance
 }

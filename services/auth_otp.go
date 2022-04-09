@@ -170,7 +170,7 @@ func (service *OTPAuthService) VerifyOTPToken(
 		return nil, nil, someErr
 	}
 
-	_, someErr = controller.GetOTPAuthRepository().UpdateUser(user.GetEmail(), updateData)
+	someErr = controller.GetOTPAuthRepository().UpdateUser(user.GetEmail(), updateData)
 	if !someErr.IsNilError() {
 		return nil, nil, someErr
 	}

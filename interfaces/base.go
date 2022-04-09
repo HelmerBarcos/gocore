@@ -43,7 +43,7 @@ type IBaseRepository interface {
 
 type IBaseAuthRepository interface {
 	FindUser(email string) (*models.User, errors.Error)
-	UpdateUser(email string, data UpdateData) (*models.User, errors.Error)
+	UpdateUser(email string, data UpdateDocument) errors.Error
 	VerifyUser(email string) (bool, errors.Error)
 	AddUser(user *models.User) (string, errors.Error)
 	DeleteUser(email string) (bool, errors.Error)
