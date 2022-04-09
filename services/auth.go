@@ -142,7 +142,7 @@ func (service *AuthService) VerifyUserEmail(payload request.AuthVerficationPaylo
 		return someErr
 	}
 
-	someErr = controller.GetAuthRepository().UpdateAuthUserByEmail(user.GetEmail(), updateData)
+	_, someErr = controller.GetAuthRepository().UpdateAuthUserByEmail(user.GetEmail(), updateData)
 	if !someErr.IsNilError() {
 		return someErr
 	}
@@ -311,7 +311,7 @@ func (service *AuthService) ResetPassword(payload request.AuthResetPasswordJSON)
 		return someErr
 	}
 
-	someErr = controller.GetAuthRepository().UpdateAuthUserByEmail(user.GetEmail(), updateData)
+	_, someErr = controller.GetAuthRepository().UpdateAuthUserByEmail(user.GetEmail(), updateData)
 	if !someErr.IsNilError() {
 		return someErr
 	}
