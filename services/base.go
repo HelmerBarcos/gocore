@@ -33,7 +33,7 @@ func (service *BaseAuthService) BaseFindProfile(
 		return nil, someErr
 	}
 
-	user, someErr = repository.FindUser(email)
+	user, someErr = repository.FindUserByEmail(email)
 	if !someErr.IsNilError() {
 		return nil, someErr
 	}

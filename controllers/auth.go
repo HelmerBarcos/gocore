@@ -243,7 +243,7 @@ func (controller *AuthController) Profile(ctx *gin.Context) {
 		return
 	}
 
-	user, someErr = controller.GetAuthService().FindProfile(claims.Email)
+	user, someErr = controller.GetAuthService().FindProfileByEmail(claims.Email)
 	if !someErr.IsNilError() {
 		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
 		return

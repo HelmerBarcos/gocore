@@ -160,7 +160,7 @@ func (controller *OTPAuthController) Profile(ctx *gin.Context) {
 		return
 	}
 
-	user, someErr = controller.GetOTPAuthService().FindProfile(claims.Email)
+	user, someErr = controller.GetOTPAuthService().FindProfileByEmail(claims.Email)
 	if !someErr.IsNilError() {
 		ctx.JSON(someErr.HttpErrorCode, someErr.JSON())
 		return
