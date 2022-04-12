@@ -30,7 +30,7 @@ type User struct {
 	Email               base.Email           `bson:"email,omitempty" json:"email"`
 	FirstName           string               `bson:"first_name,omitempty" json:"first_name,omitempty"`
 	LastName            string               `bson:"last_name,omitempty" json:"last_name,omitempty"`
-	Password            string               `bson:"password,omitempty" json:"password,omitempty"`
+	Password            string               `bson:"password,omitempty" json:"-"`
 	PasswordLastResetAt *time.Time           `bson:"password_reset_at,omitempty" json:"password_reset_at,omitempty"`
 	State               constants.UserState  `bson:"state,omitempty" json:"state,omitempty"`
 	Gender              constants.UserGender `bson:"gender,omitempty" json:"gender,omitempty"`
