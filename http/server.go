@@ -53,9 +53,9 @@ func (s *Server) SetSystemConfig(systemConfig system.SystemConfig) *Server {
 	return s
 }
 
-func (s *Server) ServeStatic(location string) {
+func (s *Server) ServeStatic(urlPath string, location string) {
 	if s != nil && s.ginEngine != nil {
-		s.ginEngine.Static(s.GetApiRoot()+"/static", location)
+		s.ginEngine.Static(s.GetApiRoot()+urlPath, location)
 	}
 }
 
