@@ -26,7 +26,7 @@ func NewServer() *Server {
 	s := Server{ginEngine: gin.Default()}
 	port, err := strconv.Atoi(system.GetSystemConfigs().GetPort())
 	if err != nil {
-		log.Fatal(fmt.Sprintf("%s couldnt be parsed", constants.HTTP_PORT_ENV))
+		log.Fatalf(fmt.Sprintf("%s couldnt be parsed", constants.HTTP_PORT_ENV))
 	}
 
 	s.port = port
@@ -51,6 +51,12 @@ func (s *Server) GetPort() int {
 func (s *Server) SetSystemConfig(systemConfig system.SystemConfig) *Server {
 	s.systemConfig = systemConfig
 	return s
+}
+
+func (s *Server) ServeStatic(location string) {
+	if s != nil && s.ginEngine != nil {
+		s.ginEngine.Static("/static", location)
+	}
 }
 
 func (s *Server) Start() {
