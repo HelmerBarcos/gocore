@@ -39,10 +39,12 @@ const (
 	AuthorizationAccessTokenHeader = "Authorization-Access-Token"
 	AuthorizationRefresTokenHeader = "Authorization-Refresh-Token"
 	AcceptLanguageHeader           = "Accept-Language"
+	OriginHeader                   = "Origin"
+	ContentLengthHeader            = "Content-Length"
+	ContentTypeHeader              = "Content-Type"
+	APIKeyHeader                   = "X-API-Key"
 
-	APIKeyHeader      = "X-API-Key"
-	ContentTypeHeader = "Content-Type"
-	BearerTokenType   = "Bearer"
+	BearerTokenType = "Bearer"
 
 	CacheControlHeader = "Cache-Control"
 	PragmaHeader       = "Pragma"

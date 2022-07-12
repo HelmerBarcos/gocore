@@ -77,6 +77,9 @@ func (s *Server) Start() {
 		corsConfig.AllowHeaders,
 		constants.AuthorizationHeader,
 		constants.APIKeyHeader,
+		constants.ContentLengthHeader,
+		constants.ContentTypeHeader,
+		constants.OriginHeader,
 		constants.AuthorizationAccessTokenHeader,
 		constants.AuthorizationRefresTokenHeader,
 	)
