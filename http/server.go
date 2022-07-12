@@ -55,7 +55,7 @@ func (s *Server) SetSystemConfig(systemConfig system.SystemConfig) *Server {
 
 func (s *Server) ServeStatic(location string) {
 	if s != nil && s.ginEngine != nil {
-		s.ginEngine.Static("/static", location)
+		s.ginEngine.Static(s.GetApiRoot()+"/static", location)
 	}
 }
 
